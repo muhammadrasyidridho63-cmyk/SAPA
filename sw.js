@@ -7,7 +7,7 @@
  * - Aset statis lokal memakai Stale-While-Revalidate (tampil instan 0ms + update latar belakang)
  * ============================================================================
  */
-const CACHE_NAME = 'sapa-ptun-pwa-v3.11'; // v3.11: field "Kuasa dari pihak mana?" untuk Kuasa Hukum + kolom ID Grup WA Sidang di Pengaturan
+const CACHE_NAME = 'sapa-ptun-pwa-v3.12'; // v3.12: teks panel kiri login dapat diatur dari Pengaturan (kunci LOGIN_*)
 const STATIC_ASSETS = [
   './',
   './index.html',

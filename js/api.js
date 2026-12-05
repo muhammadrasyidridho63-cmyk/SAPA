@@ -331,6 +331,10 @@ window.ApiClient = (function () {
           HEADER_BADGE: 'PTUN',
           HEADER_LABEL_SYNC: 'Live Sync WIB',
           HEADER_TOMBOL_PASANG: 'Pasang App',
+          LOGIN_LABEL_PORTAL: 'Portal resmi satuan kerja',
+          LOGIN_JUDUL: 'Sistem Antrean & Pendaftaran Terpadu',
+          LOGIN_DESKRIPSI: 'Akses operasional loket PTSP, persidangan, pos keamanan, dan rekapitulasi pimpinan PTUN Palembang',
+          LOGIN_BADGE_WBK: 'Wilayah Bebas dari Korupsi (WBK / WBBM)',
           WA_GRUP_SIDANG: ''
         },
         jadwal: [

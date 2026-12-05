@@ -768,6 +768,16 @@ window.AppUI = (function () {
       const elHeader = document.getElementById(pair[0]);
       if (elHeader && pair[1]) elHeader.textContent = pair[1];
     });
+    // v3.12: teks panel kiri modal login (label portal, judul, deskripsi, badge WBK)
+    [
+      ['login-label-portal', cfg.LOGIN_LABEL_PORTAL],
+      ['login-judul', cfg.LOGIN_JUDUL],
+      ['login-deskripsi', cfg.LOGIN_DESKRIPSI],
+      ['login-badge-wbk', cfg.LOGIN_BADGE_WBK]
+    ].forEach(function (pair) {
+      const elLogin = document.getElementById(pair[0]);
+      if (elLogin && pair[1]) elLogin.textContent = pair[1];
+    });
     if (cfg.JAM_LAYANAN) {
       const jl = document.getElementById('kiosk-jam-layanan');
       if (jl) jl.textContent = cfg.JAM_LAYANAN;
@@ -2357,6 +2367,10 @@ window.AppUI = (function () {
         HEADER_BADGE: document.getElementById('cfg-header-badge').value,
         HEADER_LABEL_SYNC: document.getElementById('cfg-header-sync').value,
         HEADER_TOMBOL_PASANG: document.getElementById('cfg-header-pasang').value,
+        LOGIN_LABEL_PORTAL: document.getElementById('cfg-login-label').value,
+        LOGIN_JUDUL: document.getElementById('cfg-login-judul').value,
+        LOGIN_DESKRIPSI: document.getElementById('cfg-login-deskripsi').value,
+        LOGIN_BADGE_WBK: document.getElementById('cfg-login-badge').value,
         WA_GRUP_SIDANG: document.getElementById('cfg-wa-grup-sidang').value
       });
       if (res && res.success) {
@@ -3564,6 +3578,10 @@ window.AppUI = (function () {
     document.getElementById('cfg-header-badge').value = p.HEADER_BADGE || 'PTUN';
     document.getElementById('cfg-header-sync').value = p.HEADER_LABEL_SYNC || 'Live Sync WIB';
     document.getElementById('cfg-header-pasang').value = p.HEADER_TOMBOL_PASANG || 'Pasang App';
+    document.getElementById('cfg-login-label').value = p.LOGIN_LABEL_PORTAL || 'Portal resmi satuan kerja';
+    document.getElementById('cfg-login-judul').value = p.LOGIN_JUDUL || 'Sistem Antrean & Pendaftaran Terpadu';
+    document.getElementById('cfg-login-deskripsi').value = p.LOGIN_DESKRIPSI || 'Akses operasional loket PTSP, persidangan, pos keamanan, dan rekapitulasi pimpinan PTUN Palembang';
+    document.getElementById('cfg-login-badge').value = p.LOGIN_BADGE_WBK || 'Wilayah Bebas dari Korupsi (WBK / WBBM)';
     const cfgGrupSidang = document.getElementById('cfg-wa-grup-sidang');
     if (cfgGrupSidang) cfgGrupSidang.value = p.WA_GRUP_SIDANG || '';
     if (p.NAMA_SATKER) applySatkerName(p.NAMA_SATKER);

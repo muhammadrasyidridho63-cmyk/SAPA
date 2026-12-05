@@ -2154,6 +2154,16 @@
               </div>
             </div>
             <div class="sm:col-span-2 lg:col-span-4 border-t border-outline-variant/40 pt-4">
+              <span class="block text-xs font-bold uppercase tracking-wider text-on-surface mb-1">Teks Panel Kiri Login</span>
+              <p class="text-xs text-on-surface-variant mb-3">Empat tulisan pada panel branding di sisi kiri jendela login petugas: label portal di atas, judul besar, deskripsi di bawah judul, dan badge integritas di bawah. Kosongkan isian untuk kembali ke tulisan bawaan.</p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div><label class="block text-xs font-semibold mb-1">Label Portal (atas)</label><input id="cfg-login-label" type="text" class="w-full h-10 px-3 rounded-lg border border-outline-variant bg-white text-sm" /></div>
+                <div><label class="block text-xs font-semibold mb-1">Judul Panel Login</label><input id="cfg-login-judul" type="text" class="w-full h-10 px-3 rounded-lg border border-outline-variant bg-white text-sm" /></div>
+                <div><label class="block text-xs font-semibold mb-1">Badge Integritas (bawah)</label><input id="cfg-login-badge" type="text" class="w-full h-10 px-3 rounded-lg border border-outline-variant bg-white text-sm" /></div>
+                <div class="sm:col-span-3"><label class="block text-xs font-semibold mb-1">Deskripsi Panel Login</label><textarea id="cfg-login-deskripsi" rows="2" class="w-full px-3 py-2 rounded-lg border border-outline-variant bg-white text-sm"></textarea></div>
+              </div>
+            </div>
+            <div class="sm:col-span-2 lg:col-span-4 border-t border-outline-variant/40 pt-4">
               <span class="block text-xs font-bold uppercase tracking-wider text-on-surface mb-1">Teks Menu Header</span>
               <p class="text-xs text-on-surface-variant mb-3">Tulisan pada menu navigasi atas (Beranda, Registrasi PTSP, Registrasi Sidang, Registrasi Pimpinan, Tiket Digital, Display TV). Kolom "HP" adalah label singkat untuk tampilan mobile. Kosongkan isian untuk kembali ke tulisan bawaan.</p>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -3017,7 +3027,7 @@
       <div class="md:col-span-5 bg-primary p-6 sm:p-8 flex flex-col justify-between text-white border-b md:border-b-0 md:border-r border-white/10">
         <div class="flex items-center gap-2 text-xs text-primary-fixed-dim">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-          <span>Portal resmi satuan kerja</span>
+          <span id="login-label-portal">Portal resmi satuan kerja</span>
         </div>
 
         <div class="my-auto py-8 text-center">
@@ -3025,18 +3035,18 @@
             <img src="img/logo-mahkamah-agung.svg" alt="Logo Mahkamah Agung RI" class="w-full h-full object-contain" />
           </div>
 
-          <h2 class="font-display font-semibold text-2xl text-white tracking-tight leading-snug">
+          <h2 id="login-judul" class="font-display font-semibold text-2xl text-white tracking-tight leading-snug">
             Sistem Antrean &amp; Pendaftaran Terpadu
           </h2>
 
-          <p class="text-sm text-primary-fixed-dim mt-3 leading-relaxed max-w-xs mx-auto">
+          <p id="login-deskripsi" class="text-sm text-primary-fixed-dim mt-3 leading-relaxed max-w-xs mx-auto">
             Akses operasional loket PTSP, persidangan, pos keamanan, dan rekapitulasi pimpinan PTUN Palembang
           </p>
         </div>
 
         <div class="pt-4 border-t border-white/10 flex items-center justify-center gap-1.5 text-xs text-primary-fixed-dim/80">
           <span class="material-symbols-outlined text-[16px]">verified</span>
-          <span>Wilayah Bebas dari Korupsi (WBK / WBBM)</span>
+          <span id="login-badge-wbk">Wilayah Bebas dari Korupsi (WBK / WBBM)</span>
         </div>
       </div>
 
