@@ -6,7 +6,7 @@
 window.APP_CONFIG = {
   GAS_URL: 'https://script.google.com/macros/s/AKfycbxyWLSgNAC7PHBpmX2LS12Yy500uwvPPQVW3tKf9zL0f0cgdsXpgGX1REaJI2sVRtw/exec',
   // Google OAuth 2.0 Client ID (Google Identity Services - Admin & Petugas)
-  GOOGLE_CLIENT_ID: '869904597283-92flulpt9phhqqn8clgm14ib8b97rfu3.apps.googleusercontent.com',
+  GOOGLE_CLIENT_ID: '163591966271-4savunnndm71mum2uebvhtt3fgochmub.apps.googleusercontent.com',
   // Video YouTube default untuk Kiosk & Display TV di seluruh perangkat & HP (Alur Perkara PTUN Palembang)
   DEFAULT_YT_ID: '8dup11sZtq8',
   // Teks pengumuman berjalan bawaan (Marquee / Running Text)
