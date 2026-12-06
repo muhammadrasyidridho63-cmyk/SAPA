@@ -1765,6 +1765,7 @@ window.AppUI = (function () {
       nomor: item.Nomor_Antrean,
       loket: ruang || 'Ruang Sidang Utama',
       nama: item.Nama_Lengkap + (item.Nomor_Perkara ? ' (' + item.Nomor_Perkara + ')' : ''),
+      perkara: item.Nomor_Perkara || '',
       jalur: 'SIDANG',
       status: 'Masuk Ruang Sidang'
     }, withSuara);
@@ -4518,6 +4519,26 @@ window.AppUI = (function () {
     }
   }
 
+  // v3.12.2: kalimat suara panggilan disatukan di sini (dipakai render &
+  // kedua tombol putar ulang). Khusus SIDANG, panggilan menyebut NOMOR
+  // PERKARA — bukan nama orang — sesuai tata cara pemanggilan para pihak:
+  // "Panggilan para pihak perkara nomor ..., dipersilakan masuk ke ..."
+  function teksPanggilanDisplay_(data) {
+    if (data.jalur === 'SIDANG') {
+      const perkara = String(data.perkara || '').trim();
+      if (perkara) {
+        const ruang = String(data.loket || 'Ruang Sidang').trim();
+        const ruangUcap = /^ruang/i.test(ruang) ? ruang : 'ruang sidang ' + ruang;
+        return 'Panggilan para pihak perkara nomor ' + perkara + ', dipersilakan masuk ke ' + ruangUcap;
+      }
+      return 'Para pihak ' + (data.nama || '') + ', dipersilakan memasuki ' + (data.loket || 'Ruang Sidang');
+    }
+    if (data.jalur === 'PIMPINAN') {
+      return 'Nomor antrean ' + (data.nomor || '') + ', atas nama ' + (data.nama || '') + ', dipersilakan ' + String(data.loket || 'menghadap pimpinan').toLowerCase();
+    }
+    return 'Nomor antrean ' + (data.nomor || '') + ', silakan menuju ' + (data.loket || '');
+  }
+
   function renderDisplayQueue(isNewCall) {
     const data = getLiveQueueState();
     const ring = (state.boot && state.boot.ringkasan) ? state.boot.ringkasan : {};
@@ -4562,12 +4583,7 @@ window.AppUI = (function () {
     });
 
     if (isNewCall) {
-      const teksPanggil = (data.jalur === 'SIDANG')
-        ? ('Para pihak ' + (data.nama || '') + ', dipersilakan memasuki ' + (data.loket || 'Ruang Sidang'))
-        : (data.jalur === 'PIMPINAN')
-          ? ('Nomor antrean ' + (data.nomor || '') + ', atas nama ' + (data.nama || '') + ', dipersilakan ' + String(data.loket || 'menghadap pimpinan').toLowerCase())
-          : ('Nomor antrean ' + (data.nomor || '') + ', silakan menuju ' + (data.loket || ''));
-      panggilSuaraDisplay(teksPanggil);
+      panggilSuaraDisplay(teksPanggilanDisplay_(data));
     }
 
     // 2. Next Queue Panel (Both Kiosk & Display)
@@ -5202,10 +5218,7 @@ window.AppUI = (function () {
     if (btnKioskReplay) {
       btnKioskReplay.onclick = function () {
         const data = getLiveQueueState();
-        const teksPanggil = (data.jalur === 'SIDANG')
-          ? ('Para pihak ' + (data.nama || '') + ', dipersilakan memasuki ' + (data.loket || 'Ruang Sidang'))
-          : ('Nomor antrean ' + (data.nomor || '') + ', silakan menuju ' + (data.loket || ''));
-        panggilSuaraDisplay(teksPanggil);
+        panggilSuaraDisplay(teksPanggilanDisplay_(data));
       };
     }
 
@@ -5274,10 +5287,7 @@ window.AppUI = (function () {
     if (btnReplay) {
       btnReplay.onclick = function () {
         const data = getLiveQueueState();
-        const teksPanggil = (data.jalur === 'SIDANG')
-          ? ('Para pihak ' + (data.nama || '') + ', dipersilakan memasuki ' + (data.loket || 'Ruang Sidang'))
-          : ('Nomor antrean ' + (data.nomor || '') + ', silakan menuju ' + (data.loket || ''));
-        panggilSuaraDisplay(teksPanggil);
+        panggilSuaraDisplay(teksPanggilanDisplay_(data));
       };
     }
 
