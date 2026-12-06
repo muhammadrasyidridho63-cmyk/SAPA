@@ -603,6 +603,22 @@ window.ApiClient = (function () {
               totalHariIni: ptspToday.length + sidangToday.length + pimpinanToday.length,
               totalSelesai: ptspToday.filter(function (r) { return r.Status_Layanan === 'Selesai'; }).length + sidangToday.filter(function (r) { return r.Status_Kehadiran === 'Selesai'; }).length + pimpinanToday.filter(function (r) { return r.Status_Layanan === 'Selesai'; }).length
             },
+            // Paritas backend asli (v2.3): daftar kehadiran publik Display TV.
+            // Hanya field aman-publik (TANPA No_HP & Link_Foto), sama seperti
+            // getDaftarHadirPublik_ di Kode.gs. Sebelumnya simulator demo
+            // tidak menyediakan field ini sehingga panel kehadiran selalu
+            // kosong di mode demo.
+            hadirHariIni: sidangToday.map(function (r) {
+              return {
+                Nomor_Antrean: r.Nomor_Antrean || '',
+                Nama_Lengkap: r.Nama_Lengkap || '',
+                Peran_Sidang: r.Peran_Sidang || '',
+                Nomor_Perkara: r.Nomor_Perkara || '',
+                Ruang_Sidang: r.Ruang_Sidang || '',
+                Status_Kehadiran: r.Status_Kehadiran || '',
+                Waktu_Masuk: r.Waktu_Masuk || ''
+              };
+            }),
             struk: { templates: db.templates, printer: db.printer },
             serverWib: new Date().toISOString()
           }

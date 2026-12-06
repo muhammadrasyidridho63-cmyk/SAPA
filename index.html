@@ -47,6 +47,29 @@
     .material-symbols-outlined.icon-filled {
       font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
     }
+    /* v3.12.3: daftar kehadiran Display TV berjalan vertikal dari atas ke
+       bawah (marquee). Track berisi 2 set kartu identik; animasi geser
+       -50% -> 0 membuat putarannya mulus tanpa lompatan. */
+    .hadir-marquee-viewport {
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent);
+      mask-image: linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent);
+    }
+    .hadir-marquee-track {
+      display: flex;
+      flex-direction: column;
+      will-change: transform;
+    }
+    .hadir-marquee-track.berjalan {
+      animation: hadir-marquee-y linear infinite;
+    }
+    @keyframes hadir-marquee-y {
+      from { transform: translateY(-50%); }
+      to { transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hadir-marquee-track.berjalan { animation: none; }
+    }
   </style>
   <script defer src="./js/config.js"></script>
   <script defer src="./js/api.js"></script>
@@ -2930,7 +2953,9 @@
             <span id="display-hadir-count" class="px-2.5 py-1 rounded-lg bg-secondary-fixed text-on-secondary-fixed text-xs font-semibold">0 Pihak Hadir</span>
           </div>
         </div>
-        <div id="display-hadir-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+        <div id="display-hadir-viewport" class="hadir-marquee-viewport">
+          <div id="display-hadir-list" class="hadir-marquee-track"></div>
+        </div>
       </div>
     </section>
   </main>

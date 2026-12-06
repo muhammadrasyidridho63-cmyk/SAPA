@@ -7,7 +7,7 @@
  * - Aset statis lokal memakai Stale-While-Revalidate (tampil instan 0ms + update latar belakang)
  * ============================================================================
  */
-const CACHE_NAME = 'sapa-ptun-pwa-v3.12.2'; // v3.12.2: suara panggilan sidang menyebut nomor perkara (bukan nama); v3.12.1: teks hitung mundur tiket disembunyikan saat nonaktif
+const CACHE_NAME = 'sapa-ptun-pwa-v3.12.3'; // v3.12.3: daftar kehadiran Display TV berjalan vertikal (marquee) bila lebih dari 6 pihak; v3.12.2: suara panggilan sidang menyebut nomor perkara
 const STATIC_ASSETS = [
   './',
   './index.html',

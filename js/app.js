@@ -4459,64 +4459,87 @@ window.AppUI = (function () {
 
   // ==========================================================================
   // FITUR v2.3: DAFTAR KEHADIRAN PIHAK PERSIDANGAN DI DISPLAY TV
-  // Data dari bootPublic.hadirHariIni (backend v2.3). 6 kartu per halaman,
-  // halaman berganti otomatis tiap 10 detik bila daftarnya panjang.
+  // Data dari bootPublic.hadirHariIni (backend v2.3).
+  // v3.12.3: paginasi 6 kartu/halaman DIGANTI marquee vertikal — bila daftar
+  // lebih dari 6, seluruh kartu berjalan terus dari atas ke bawah (track
+  // berisi 2 set identik, animasi CSS -50% -> 0). Bila 6 atau kurang, diam
+  // seperti biasa. Render ulang dilewati bila isi tidak berubah agar
+  // animasi tidak terpotong oleh polling data berkala.
   // ==========================================================================
   const HADIR_PER_HAL = 6;
-  let _hadirPage = 0;
-  let _hadirTimer = null;
+  let _hadirSig = '';
+
+  function kartuHadirHtml_(r) {
+    const st = String(r.Status_Kehadiran || '');
+    const badgeCls = st === 'Selesai'
+      ? 'bg-emerald-100 text-emerald-800'
+      : (st === 'Hadir di Ruang Tunggu' ? 'bg-secondary-fixed text-on-secondary-fixed' : 'bg-surface-container text-on-surface-variant');
+    return '<div class="p-3.5 rounded-xl bg-surface-container-low/60 border border-outline-variant/50 flex items-start gap-3">' +
+      '<div class="font-mono tabular-nums font-bold text-xl text-primary-container leading-none pt-0.5">' + esc(r.Nomor_Antrean || '-') + '</div>' +
+      '<div class="min-w-0 flex-1">' +
+        '<div class="font-display font-bold text-sm text-on-surface truncate">' + esc(r.Nama_Lengkap || '-') + '</div>' +
+        '<div class="text-xs text-on-surface-variant truncate mt-0.5">' + esc(r.Peran_Sidang || '-') + ' • ' + esc(r.Nomor_Perkara || '-') + '</div>' +
+        '<div class="flex items-center gap-2 mt-1.5 flex-wrap">' +
+          '<span class="text-[11px] text-outline flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">meeting_room</span>' + esc(r.Ruang_Sidang || 'Ruang Sidang') + '</span>' +
+          '<span class="text-[11px] text-outline flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">schedule</span>' + esc(fmtJam(r.Waktu_Masuk)) + '</span>' +
+          '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ' + badgeCls + '">' + esc(st || 'Hadir') + '</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
 
   function renderDisplayHadir() {
     const box = document.getElementById('display-hadir-list');
     if (!box) return;
+    const viewport = document.getElementById('display-hadir-viewport');
     const list = (state.boot && Array.isArray(state.boot.hadirHariIni)) ? state.boot.hadirHariIni : [];
 
     const cnt = document.getElementById('display-hadir-count');
     if (cnt) cnt.textContent = list.length + ' Pihak Hadir';
     const pg = document.getElementById('display-hadir-page');
+    if (pg) pg.textContent = '';
 
-    if (_hadirTimer) { clearInterval(_hadirTimer); _hadirTimer = null; }
+    const sig = list.map(function (r) {
+      return [r.Nomor_Antrean, r.Nama_Lengkap, r.Status_Kehadiran, r.Ruang_Sidang, r.Waktu_Masuk].join('~');
+    }).join('|');
+    if (sig === _hadirSig && box.children.length) return; // isi sama: biarkan animasi berjalan
+    _hadirSig = sig;
+
+    box.classList.remove('berjalan');
+    box.style.animationDuration = '';
 
     if (!list.length) {
-      if (pg) pg.textContent = '';
-      box.innerHTML = '<div class="md:col-span-2 xl:col-span-3 text-sm text-outline text-center py-6">Belum ada pihak yang tercatat hadir hari ini.</div>';
+      if (viewport) viewport.style.height = '';
+      box.innerHTML = '<div class="text-sm text-outline text-center py-6">Belum ada pihak yang tercatat hadir hari ini.</div>';
       return;
     }
 
-    const pages = Math.ceil(list.length / HADIR_PER_HAL);
-    if (_hadirPage >= pages) _hadirPage = 0;
-
-    const draw = function () {
-      const slice = list.slice(_hadirPage * HADIR_PER_HAL, (_hadirPage + 1) * HADIR_PER_HAL);
-      box.innerHTML = slice.map(function (r) {
-        const st = String(r.Status_Kehadiran || '');
-        const badgeCls = st === 'Selesai'
-          ? 'bg-emerald-100 text-emerald-800'
-          : (st === 'Hadir di Ruang Tunggu' ? 'bg-secondary-fixed text-on-secondary-fixed' : 'bg-surface-container text-on-surface-variant');
-        return '<div class="p-3.5 rounded-xl bg-surface-container-low/60 border border-outline-variant/50 flex items-start gap-3">' +
-          '<div class="font-mono tabular-nums font-bold text-xl text-primary-container leading-none pt-0.5">' + esc(r.Nomor_Antrean || '-') + '</div>' +
-          '<div class="min-w-0 flex-1">' +
-            '<div class="font-display font-bold text-sm text-on-surface truncate">' + esc(r.Nama_Lengkap || '-') + '</div>' +
-            '<div class="text-xs text-on-surface-variant truncate mt-0.5">' + esc(r.Peran_Sidang || '-') + ' • ' + esc(r.Nomor_Perkara || '-') + '</div>' +
-            '<div class="flex items-center gap-2 mt-1.5 flex-wrap">' +
-              '<span class="text-[11px] text-outline flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">meeting_room</span>' + esc(r.Ruang_Sidang || 'Ruang Sidang') + '</span>' +
-              '<span class="text-[11px] text-outline flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">schedule</span>' + esc(fmtJam(r.Waktu_Masuk)) + '</span>' +
-              '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ' + badgeCls + '">' + esc(st || 'Hadir') + '</span>' +
-            '</div>' +
-          '</div>' +
-        '</div>';
-      }).join('');
-      if (pg) pg.textContent = pages > 1 ? ('Halaman ' + (_hadirPage + 1) + ' / ' + pages) : '';
+    const buatSet = function (duplikat) {
+      return '<div class="hadir-set grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 pb-3"' +
+        (duplikat ? ' aria-hidden="true"' : '') + '>' +
+        list.map(kartuHadirHtml_).join('') + '</div>';
     };
 
-    draw();
-    if (pages > 1) {
-      _hadirTimer = setInterval(function () {
-        if (state.view !== 'display') return;
-        _hadirPage = (_hadirPage + 1) % pages;
-        draw();
-      }, 10000);
+    if (list.length <= HADIR_PER_HAL) {
+      if (viewport) viewport.style.height = '';
+      box.innerHTML = buatSet(false);
+      return;
     }
+
+    // Mode berjalan: dua set identik agar putaran -50% -> 0 mulus.
+    box.innerHTML = buatSet(false) + buatSet(true);
+    const cols = window.innerWidth >= 1280 ? 3 : (window.innerWidth >= 768 ? 2 : 1);
+    const rows = Math.ceil(list.length / cols);
+    box.style.animationDuration = Math.max(10, rows * 5) + 's';
+    box.classList.add('berjalan');
+
+    // Tinggi viewport = tinggi satu set (diukur setelah terpasang).
+    const ukur = function () {
+      const setEl = box.querySelector('.hadir-set');
+      if (viewport && setEl && setEl.offsetHeight) viewport.style.height = setEl.offsetHeight + 'px';
+    };
+    if (window.requestAnimationFrame) window.requestAnimationFrame(ukur);
+    setTimeout(ukur, 300);
   }
 
   // v3.12.2: kalimat suara panggilan disatukan di sini (dipakai render &
