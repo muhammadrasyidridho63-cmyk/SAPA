@@ -7,7 +7,7 @@
  * - Aset statis lokal memakai Stale-While-Revalidate (tampil instan 0ms + update latar belakang)
  * ============================================================================
  */
-const CACHE_NAME = 'sapa-ptun-pwa-v3.12.4'; // v3.12.4: suara panggilan sidang menyebut lantai ruang + 3 pilihan gaya suara; v3.12.3: daftar kehadiran Display TV berjalan vertikal
+const CACHE_NAME = 'sapa-ptun-pwa-v3.12.5'; // v3.12.5: pengaturan footer & tautan penting kini tersimpan di server (kunci FOOTER_*), bukan hanya localStorage browser; v3.12.4: suara panggilan sidang menyebut lantai + 3 gaya suara
 const STATIC_ASSETS = [
   './',
   './index.html',

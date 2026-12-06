@@ -2970,7 +2970,7 @@ window.AppUI = (function () {
     // Pengaturan Footer & Tautan Penting dari Dashboard Admin
     const formFooterAdmin = document.getElementById('form-footer-admin');
     if (formFooterAdmin) {
-      formFooterAdmin.onsubmit = function (e) {
+      formFooterAdmin.onsubmit = async function (e) {
         e.preventDefault();
         const brand = (document.getElementById('cfg-footer-brand').value || '').trim();
         const phone = (document.getElementById('cfg-footer-phone').value || '').trim();
@@ -3006,6 +3006,24 @@ window.AppUI = (function () {
           links: links.length ? links : DEFAULT_FOOTER_SETTINGS.links
         };
 
+        // v3.12.5: simpan ke SERVER (pengaturan.simpan, kunci FOOTER_*)
+        // agar footer berubah untuk semua pengunjung & perangkat —
+        // sebelumnya hanya localStorage browser admin. Kegagalan server
+        // kini dilaporkan jujur, tidak lagi toast sukses semu.
+        const payload = {
+          FOOTER_BRAND: nextSettings.brand,
+          FOOTER_DESC: nextSettings.desc,
+          FOOTER_ADDRESS: nextSettings.address,
+          FOOTER_PHONE: nextSettings.phone,
+          FOOTER_EMAIL: nextSettings.email,
+          FOOTER_LINKS_JSON: JSON.stringify(nextSettings.links)
+        };
+        const res = await window.ApiClient.call('pengaturan.simpan', payload);
+        if (!res || !res.success) {
+          toast('Gagal menyimpan footer ke server: ' + ((res && res.message) || 'periksa koneksi Anda.'), 'error');
+          return;
+        }
+        if (state.boot && state.boot.pengaturan) Object.assign(state.boot.pengaturan, payload);
         saveFooterSettings(nextSettings);
         applyFooterSettings(nextSettings);
 
@@ -3015,14 +3033,36 @@ window.AppUI = (function () {
           cfgAlamat.value = address;
         }
 
-        toast('Pengaturan footer dan tautan penting berhasil disimpan!', 'success');
+        // Backend lama (< v2.5.8) membuang kunci FOOTER_* secara diam-diam
+        // dan tetap menjawab sukses — periksa balasan server sungguhan.
+        const diterimaServer = !!(res.data && res.data.FOOTER_ADDRESS === payload.FOOTER_ADDRESS);
+        if (diterimaServer) {
+          toast('Pengaturan footer dan tautan penting berhasil disimpan!', 'success');
+        } else {
+          toast('Footer tampil berubah di browser ini, tetapi server belum menerimanya. Perbarui backend ke v2.5.8 agar footer berubah di semua perangkat.', 'warning');
+        }
       };
     }
 
     const btnFooterReset = document.getElementById('btn-footer-reset');
     if (btnFooterReset) {
-      btnFooterReset.onclick = function () {
+      btnFooterReset.onclick = async function () {
         if (!confirm('Kembalikan konten footer dan tautan penting ke teks bawaan resmi PTUN Palembang?')) return;
+        const d = DEFAULT_FOOTER_SETTINGS;
+        const payload = {
+          FOOTER_BRAND: d.brand,
+          FOOTER_DESC: d.desc,
+          FOOTER_ADDRESS: d.address,
+          FOOTER_PHONE: d.phone,
+          FOOTER_EMAIL: d.email,
+          FOOTER_LINKS_JSON: JSON.stringify(d.links)
+        };
+        const res = await window.ApiClient.call('pengaturan.simpan', payload);
+        if (!res || !res.success) {
+          toast('Gagal mengembalikan footer ke bawaan: ' + ((res && res.message) || 'periksa koneksi Anda.'), 'error');
+          return;
+        }
+        if (state.boot && state.boot.pengaturan) Object.assign(state.boot.pengaturan, payload);
         saveFooterSettings(DEFAULT_FOOTER_SETTINGS);
         applyFooterSettings(DEFAULT_FOOTER_SETTINGS);
         loadAdminFooterForm();
@@ -4832,6 +4872,12 @@ window.AppUI = (function () {
   };
 
   function getFooterSettings() {
+    // v3.12.5: sumber kebenaran = pengaturan SERVER (kunci FOOTER_* pada
+    // boot publik) agar footer sama di semua perangkat. localStorage hanya
+    // warisan versi lama (dulu footer hanya tersimpan di browser admin
+    // sehingga tidak pernah berubah bagi pengunjung) — dipakai mengisi
+    // celah selama server belum punya nilainya, server selalu menang.
+    let merged = Object.assign({}, DEFAULT_FOOTER_SETTINGS);
     try {
       const raw = localStorage.getItem('SI_BUKU_TAMU_FOOTER_CFG');
       if (raw) {
@@ -4839,10 +4885,26 @@ window.AppUI = (function () {
         if (parsed.brand === 'PTUN PALEMBANG') {
           parsed.brand = DEFAULT_FOOTER_SETTINGS.brand;
         }
-        return Object.assign({}, DEFAULT_FOOTER_SETTINGS, parsed);
+        merged = Object.assign(merged, parsed);
       }
     } catch (e) {}
-    return Object.assign({}, DEFAULT_FOOTER_SETTINGS);
+    try {
+      const p = (state.boot && state.boot.pengaturan) || {};
+      const srv = {};
+      if (p.FOOTER_BRAND) srv.brand = p.FOOTER_BRAND;
+      if (p.FOOTER_DESC) srv.desc = p.FOOTER_DESC;
+      if (p.FOOTER_ADDRESS) srv.address = p.FOOTER_ADDRESS;
+      if (p.FOOTER_PHONE) srv.phone = p.FOOTER_PHONE;
+      if (p.FOOTER_EMAIL) srv.email = p.FOOTER_EMAIL;
+      if (p.FOOTER_LINKS_JSON) {
+        try {
+          const l = JSON.parse(p.FOOTER_LINKS_JSON);
+          if (Array.isArray(l) && l.length) srv.links = l;
+        } catch (e) {}
+      }
+      if (Object.keys(srv).length) merged = Object.assign(merged, srv);
+    } catch (e) {}
+    return merged;
   }
 
   function saveFooterSettings(settings) {
