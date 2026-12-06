@@ -1310,7 +1310,11 @@ window.AppUI = (function () {
 
     // Countdown kembali ke Kiosk jika mode Kiosk publik (v3.4: jangan jalan saat tiket masih menunggu konfirmasi server)
     if (state.countdownTimer) clearInterval(state.countdownTimer);
+    const cdWrap = document.getElementById('tkt-countdown-wrap');
+    const cdBar = cdWrap ? cdWrap.parentElement : null;
     if (!window.ApiClient.getUser() && !t._pending) {
+      if (cdWrap) cdWrap.style.display = '';
+      if (cdBar) cdBar.style.justifyContent = '';
       state.countdownSec = Number(cfg.AUTO_RESET_DETIK || 30);
       document.getElementById('tkt-countdown').textContent = state.countdownSec;
       state.countdownTimer = setInterval(function () {
@@ -1324,7 +1328,11 @@ window.AppUI = (function () {
         }
       }, 1000);
     } else {
-      document.getElementById('tkt-countdown').textContent = '∞';
+      // v3.12.1: hitung mundur nonaktif (petugas login / tiket menunggu konfirmasi
+      // server) -> teks hitung mundur disembunyikan & tombol Selesai rata kanan.
+      // Sebelumnya angka diganti "∞" sehingga terbaca "dalam ∞ detik" (seperti rusak).
+      if (cdWrap) cdWrap.style.display = 'none';
+      if (cdBar) cdBar.style.justifyContent = 'flex-end';
     }
   }
 

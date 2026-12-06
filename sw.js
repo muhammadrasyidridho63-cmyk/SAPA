@@ -7,7 +7,7 @@
  * - Aset statis lokal memakai Stale-While-Revalidate (tampil instan 0ms + update latar belakang)
  * ============================================================================
  */
-const CACHE_NAME = 'sapa-ptun-pwa-v3.12'; // v3.12: teks panel kiri login dapat diatur dari Pengaturan (kunci LOGIN_*)
+const CACHE_NAME = 'sapa-ptun-pwa-v3.12.1'; // v3.12.1: teks hitung mundur tiket disembunyikan saat nonaktif (petugas login/pending) — sebelumnya tampil "∞"
 const STATIC_ASSETS = [
   './',
   './index.html',
