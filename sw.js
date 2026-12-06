@@ -7,7 +7,7 @@
  * - Aset statis lokal memakai Stale-While-Revalidate (tampil instan 0ms + update latar belakang)
  * ============================================================================
  */
-const CACHE_NAME = 'sapa-ptun-pwa-v3.12.5'; // v3.12.5: pengaturan footer & tautan penting kini tersimpan di server (kunci FOOTER_*), bukan hanya localStorage browser; v3.12.4: suara panggilan sidang menyebut lantai + 3 gaya suara
+const CACHE_NAME = 'sapa-ptun-pwa-v3.12.6'; // v3.12.6: menu Tiket Digital dihapus dari sidebar, navbar desktop & bilah HP (layar tiket sesudah pendaftaran tetap ada); v3.12.5: pengaturan footer tersimpan di server
 const STATIC_ASSETS = [
   './',
   './index.html',

@@ -763,12 +763,12 @@ window.AppUI = (function () {
         btn.textContent = teks;
       }
     };
-    const menuDesktop = { kiosk: cfg.MENU_BERANDA, ptsp: cfg.MENU_PTSP, sidang: cfg.MENU_SIDANG, pimpinan: cfg.MENU_PIMPINAN, tiket: cfg.MENU_TIKET, display: cfg.MENU_DISPLAY };
+    const menuDesktop = { kiosk: cfg.MENU_BERANDA, ptsp: cfg.MENU_PTSP, sidang: cfg.MENU_SIDANG, pimpinan: cfg.MENU_PIMPINAN, display: cfg.MENU_DISPLAY };
     Object.keys(menuDesktop).forEach(function (k) {
       if (!menuDesktop[k]) return;
       document.querySelectorAll('#top-main-nav [data-nav="' + k + '"]').forEach(function (b) { setNavLabel(b, menuDesktop[k]); });
     });
-    const menuMobile = { kiosk: cfg.MENU_BERANDA, ptsp: cfg.MENU_PTSP_M, sidang: cfg.MENU_SIDANG_M, pimpinan: cfg.MENU_PIMPINAN_M, tiket: cfg.MENU_TIKET_M, display: cfg.MENU_DISPLAY };
+    const menuMobile = { kiosk: cfg.MENU_BERANDA, ptsp: cfg.MENU_PTSP_M, sidang: cfg.MENU_SIDANG_M, pimpinan: cfg.MENU_PIMPINAN_M, display: cfg.MENU_DISPLAY };
     Object.keys(menuMobile).forEach(function (k) {
       if (!menuMobile[k]) return;
       document.querySelectorAll('#top-mobile-nav [data-nav="' + k + '"]').forEach(function (b) { setNavLabel(b, menuMobile[k]); });
@@ -2440,8 +2440,6 @@ window.AppUI = (function () {
         MENU_SIDANG_M: document.getElementById('cfg-menu-sidang-m').value,
         MENU_PIMPINAN: document.getElementById('cfg-menu-pimpinan').value,
         MENU_PIMPINAN_M: document.getElementById('cfg-menu-pimpinan-m').value,
-        MENU_TIKET: document.getElementById('cfg-menu-tiket').value,
-        MENU_TIKET_M: document.getElementById('cfg-menu-tiket-m').value,
         MENU_DISPLAY: document.getElementById('cfg-menu-display').value,
         HEADER_JUDUL: document.getElementById('cfg-header-judul').value,
         HEADER_BADGE: document.getElementById('cfg-header-badge').value,
@@ -3706,8 +3704,6 @@ window.AppUI = (function () {
     document.getElementById('cfg-menu-sidang-m').value = p.MENU_SIDANG_M || 'Sidang';
     document.getElementById('cfg-menu-pimpinan').value = p.MENU_PIMPINAN || 'Registrasi Pimpinan';
     document.getElementById('cfg-menu-pimpinan-m').value = p.MENU_PIMPINAN_M || 'Pimpinan';
-    document.getElementById('cfg-menu-tiket').value = p.MENU_TIKET || 'Tiket Digital';
-    document.getElementById('cfg-menu-tiket-m').value = p.MENU_TIKET_M || 'Tiket';
     document.getElementById('cfg-menu-display').value = p.MENU_DISPLAY || 'Display TV';
     document.getElementById('cfg-header-judul').value = p.HEADER_JUDUL || 'SAPA';
     document.getElementById('cfg-header-badge').value = p.HEADER_BADGE || 'PTUN';
