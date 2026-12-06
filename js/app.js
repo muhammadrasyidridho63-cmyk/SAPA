@@ -67,6 +67,21 @@ window.AppUI = (function () {
     return DEFAULT_RUANG_SIDANG.slice();
   }
 
+  // v3.12.4: ambil sebutan lantai dari keterangan ruang di Pengaturan
+  // (keterangan ruang berisi misalnya "Lantai 2"). Dipakai suara panggilan
+  // sidang agar berbunyi "... Ruang Sidang Utama (Candra), lantai 2".
+  // Keterangan yang tidak menyebut lantai -> tidak dibacakan.
+  function lantaiRuang_(namaRuang) {
+    const target = String(namaRuang || '').trim().toLowerCase();
+    if (!target) return '';
+    const ruang = getRuangSidangList().find(function (r) {
+      return String(r.nama || '').trim().toLowerCase() === target;
+    });
+    if (!ruang) return '';
+    const m = String(ruang.keterangan || '').match(/lantai\s*\d+/i);
+    return m ? m[0].toLowerCase() : '';
+  }
+
   function setSelectValueSafe(sel, val) {
     if (!sel || !val) return;
     const exists = Array.prototype.some.call(sel.options, function (o) { return o.value === val; });
@@ -1383,13 +1398,66 @@ window.AppUI = (function () {
     return '<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#FEF9C3] text-[#854D0E]"><span class="w-1.5 h-1.5 rounded-full bg-[#854D0E]"></span>' + esc(st) + '</span>';
   }
 
-  function panggilSuara(teks, onEndCallback) {
+  // v3.12.4: tiga gaya suara panggilan yang dapat dipilih di Pengaturan
+  // Display. Pemilihan suara bersifat per perangkat (suara yang terpasang
+  // di Windows/Chrome berbeda-beda), jadi setiap gaya mencari suara
+  // Bahasa Indonesia yang paling cocok dari petunjuk namanya, lalu
+  // menyesuaikan nada (pitch) & kecepatan (rate).
+  const GAYA_SUARA_PANGGILAN = {
+    resmi: { label: 'Suara 1 — Resmi (Wanita)', petunjuk: ['gadis', 'female', 'google bahasa indonesia'], pitch: 1.0, rate: 0.9 },
+    pria: { label: 'Suara 2 — Pria (Berwibawa)', petunjuk: ['andika', 'male', 'david'], pitch: 0.85, rate: 0.92 },
+    jelas: { label: 'Suara 3 — Jelas (Lantang)', petunjuk: ['google bahasa indonesia', 'gadis', 'female'], pitch: 1.15, rate: 0.98 }
+  };
+
+  // Panaskan daftar suara browser (dimuat asinkron) agar panggilan pertama
+  // sudah memakai suara yang benar.
+  if ('speechSynthesis' in window && window.speechSynthesis.getVoices) {
+    try {
+      window.speechSynthesis.getVoices();
+      if (window.speechSynthesis.addEventListener) {
+        window.speechSynthesis.addEventListener('voiceschanged', function () {
+          try { window.speechSynthesis.getVoices(); } catch (e) {}
+        });
+      }
+    } catch (e) {}
+  }
+
+  function pilihSuaraPanggilan_(gayaKey) {
+    try {
+      const preset = GAYA_SUARA_PANGGILAN[gayaKey] || GAYA_SUARA_PANGGILAN.resmi;
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const idVoices = (voices || []).filter(function (v) {
+        return v && v.lang && String(v.lang).toLowerCase().indexOf('id') === 0;
+      });
+      for (let i = 0; i < preset.petunjuk.length; i++) {
+        const hint = preset.petunjuk[i];
+        const cocok = idVoices.find(function (v) {
+          return String(v.name || '').toLowerCase().indexOf(hint) > -1;
+        });
+        if (cocok) return { voice: cocok, pitch: preset.pitch, rate: preset.rate };
+      }
+      if (idVoices.length) return { voice: idVoices[0], pitch: preset.pitch, rate: preset.rate };
+      return { voice: null, pitch: preset.pitch, rate: preset.rate };
+    } catch (e) {
+      return { voice: null, pitch: 1, rate: 0.95 };
+    }
+  }
+
+  function panggilSuara(teks, onEndCallback, gayaOverride) {
     try {
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
         const utt = new SpeechSynthesisUtterance(teks);
         utt.lang = 'id-ID';
-        utt.rate = 0.95;
+        // Terapkan gaya suara terpilih (atau gaya contoh saat pratinjau).
+        let gayaKey = gayaOverride;
+        if (!gayaKey) {
+          try { gayaKey = getDisplaySettings().voiceStyle; } catch (e) {}
+        }
+        const pilihan = pilihSuaraPanggilan_(gayaKey || 'resmi');
+        if (pilihan.voice) utt.voice = pilihan.voice;
+        utt.pitch = pilihan.pitch;
+        utt.rate = pilihan.rate;
 
         let callbackFired = false;
         const fireCallback = function () {
@@ -1766,6 +1834,7 @@ window.AppUI = (function () {
       loket: ruang || 'Ruang Sidang Utama',
       nama: item.Nama_Lengkap + (item.Nomor_Perkara ? ' (' + item.Nomor_Perkara + ')' : ''),
       perkara: item.Nomor_Perkara || '',
+      lantai: lantaiRuang_(ruang),
       jalur: 'SIDANG',
       status: 'Masuk Ruang Sidang'
     }, withSuara);
@@ -2131,6 +2200,8 @@ window.AppUI = (function () {
     if (inAdminAudio) inAdminAudio.checked = (dispSt.audioEnabled !== false);
     if (inAdminVideo) inAdminVideo.checked = (dispSt.videoSound === true);
     if (inAdminAutoMute) inAdminAutoMute.checked = (dispSt.autoMuteOnCall !== false);
+    const inAdminVoice = document.getElementById('admin-disp-voice');
+    if (inAdminVoice) inAdminVoice.value = GAYA_SUARA_PANGGILAN[dispSt.voiceStyle] ? dispSt.voiceStyle : 'resmi';
   }
 
   function initAdminTabs() {
@@ -2784,6 +2855,8 @@ window.AppUI = (function () {
         const autoMuteEl = document.getElementById('admin-disp-automute');
         const videoSound = videoSoundEl ? videoSoundEl.checked : false;
         const autoMute = autoMuteEl ? autoMuteEl.checked : true;
+        const voiceEl = document.getElementById('admin-disp-voice');
+        const voiceStyle = (voiceEl && GAYA_SUARA_PANGGILAN[voiceEl.value]) ? voiceEl.value : 'resmi';
         const ytId = extractYouTubeId(rawYt) || DEFAULT_DISPLAY_SETTINGS.ytId;
 
         const nextSettings = {
@@ -2791,7 +2864,8 @@ window.AppUI = (function () {
           marquee: rawMarq || DEFAULT_DISPLAY_SETTINGS.marquee,
           audioEnabled: audioOn,
           videoSound: videoSound,
-          autoMuteOnCall: autoMute
+          autoMuteOnCall: autoMute,
+          voiceStyle: voiceStyle
         };
         saveDisplaySettings(nextSettings);
         applyYouTubePlayer(ytId);
@@ -2878,6 +2952,18 @@ window.AppUI = (function () {
     if (btnTestAudio) {
       btnTestAudio.onclick = function () {
         panggilSuaraDisplay('Nomor antrean P-001, silakan menuju Loket 1');
+      };
+    }
+
+    // v3.12.4: Dengar Contoh gaya suara — memutar contoh panggilan sidang
+    // (dengan sebutan lantai) memakai gaya yang SEDANG DIPILIH di dropdown,
+    // sebelum disimpan, agar admin bisa membandingkan 3 suara.
+    const btnTestVoice = document.getElementById('btn-admin-disp-test-voice');
+    if (btnTestVoice) {
+      btnTestVoice.onclick = function () {
+        const voiceEl = document.getElementById('admin-disp-voice');
+        const gaya = (voiceEl && GAYA_SUARA_PANGGILAN[voiceEl.value]) ? voiceEl.value : 'resmi';
+        panggilSuara('Panggilan para pihak perkara nomor 24/G/2026/PTUN.PLG, dipersilakan masuk ke Ruang Sidang Utama, lantai 1', null, gaya);
       };
     }
 
@@ -4076,7 +4162,8 @@ window.AppUI = (function () {
     marquee: (window.APP_CONFIG && window.APP_CONFIG.DEFAULT_MARQUEE) ? window.APP_CONFIG.DEFAULT_MARQUEE : 'Selamat Datang di Pengadilan Tata Usaha Negara Palembang • Pelayanan Terpadu Satu Pintu (PTSP) melayani dengan Tulus, Cepat, Akuntabel, dan Transparan • Seluruh layanan peradilan bebas dari pungutan liar, gratifikasi, dan korupsi.',
     audioEnabled: true,       // Suara Bel & Panggilan Antrean
     videoSound: false,        // Suara Video YouTube (default mute agar autoplay diizinkan browser)
-    autoMuteOnCall: true      // Mute suara video otomatis saat pemanggilan nomor antrean
+    autoMuteOnCall: true,     // Mute suara video otomatis saat pemanggilan nomor antrean
+    voiceStyle: 'resmi'       // v3.12.4: gaya suara panggilan — resmi | pria | jelas
   };
 
   function getDisplaySettings() {
@@ -4552,7 +4639,11 @@ window.AppUI = (function () {
       if (perkara) {
         const ruang = String(data.loket || 'Ruang Sidang').trim();
         const ruangUcap = /^ruang/i.test(ruang) ? ruang : 'ruang sidang ' + ruang;
-        return 'Panggilan para pihak perkara nomor ' + perkara + ', dipersilakan masuk ke ' + ruangUcap;
+        const lantai = String(data.lantai || '').trim();
+        // v3.12.4: sebutkan lantai sesudah nama ruang bila ruangnya
+        // memiliki keterangan lantai di Pengaturan Ruang Sidang.
+        return 'Panggilan para pihak perkara nomor ' + perkara + ', dipersilakan masuk ke ' + ruangUcap +
+          (lantai ? ', ' + lantai : '');
       }
       return 'Para pihak ' + (data.nama || '') + ', dipersilakan memasuki ' + (data.loket || 'Ruang Sidang');
     }

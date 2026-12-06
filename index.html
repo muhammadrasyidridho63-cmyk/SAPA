@@ -2058,6 +2058,22 @@
                 </label>
               </div>
 
+              <!-- Row 3b: Gaya Suara Panggilan (v3.12.4) -->
+              <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3 items-end pt-3 border-t border-outline-variant/40">
+                <div class="flex flex-col gap-1.5">
+                  <label for="admin-disp-voice" class="text-xs font-bold text-on-surface">Gaya Suara Panggilan</label>
+                  <select id="admin-disp-voice" class="w-full h-10 px-2.5 rounded-lg border border-outline-variant bg-white text-xs font-semibold focus:border-primary-container focus:ring-1 focus:ring-primary-container">
+                    <option value="resmi">Suara 1 — Resmi (Wanita)</option>
+                    <option value="pria">Suara 2 — Pria (Berwibawa)</option>
+                    <option value="jelas">Suara 3 — Jelas (Lantang)</option>
+                  </select>
+                  <p class="text-[11px] text-on-surface-variant">Suara mengikuti yang terpasang di perangkat ini (Windows/Chrome). Atur di perangkat yang dipakai mengumumkan — misalnya PC petugas atau TV ruang tunggu. Panggilan sidang juga akan menyebutkan lantai ruang sesuai keterangan di Pengaturan Ruang Sidang.</p>
+                </div>
+                <button type="button" id="btn-admin-disp-test-voice" class="h-10 px-3.5 rounded-lg border border-outline-variant hover:bg-surface-container text-xs font-semibold flex items-center justify-center gap-1.5 shrink-0">
+                  <span class="material-symbols-outlined text-[16px] text-primary-container">play_circle</span> Dengar Contoh
+                </button>
+              </div>
+
               <!-- Row 4: Action Buttons -->
               <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-outline-variant/20">
                 <div class="flex items-center gap-2">
