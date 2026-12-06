@@ -2426,6 +2426,7 @@ window.AppUI = (function () {
         NAMA_SATKER: namaBaru,
         ALAMAT_SATKER: document.getElementById('cfg-alamat').value,
         JAM_LAYANAN: document.getElementById('cfg-jam').value,
+        KODE_UNIT: document.getElementById('cfg-kode-unit').value,
         CATATAN_KAKI_STRUK: document.getElementById('cfg-kaki').value,
         JUDUL_KARTU_PTSP: document.getElementById('cfg-judul-ptsp').value,
         DESK_KARTU_PTSP: document.getElementById('cfg-desk-ptsp').value,
@@ -3690,6 +3691,7 @@ window.AppUI = (function () {
     document.getElementById('cfg-nama').value = p.NAMA_SATKER || '';
     document.getElementById('cfg-alamat').value = p.ALAMAT_SATKER || '';
     document.getElementById('cfg-jam').value = p.JAM_LAYANAN || '';
+    document.getElementById('cfg-kode-unit').value = p.KODE_UNIT || '';
     document.getElementById('cfg-kaki').value = p.CATATAN_KAKI_STRUK || '';
     document.getElementById('cfg-judul-ptsp').value = p.JUDUL_KARTU_PTSP || 'Tamu Pelayanan PTSP';
     document.getElementById('cfg-desk-ptsp').value = p.DESK_KARTU_PTSP || 'Untuk administrasi perkara, pendaftaran e-Court, legalisasi produk pengadilan, dan permohonan informasi publik (PPID).';

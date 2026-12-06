@@ -7,7 +7,7 @@
  * - Aset statis lokal memakai Stale-While-Revalidate (tampil instan 0ms + update latar belakang)
  * ============================================================================
  */
-const CACHE_NAME = 'sapa-ptun-pwa-v3.12.6'; // v3.12.6: menu Tiket Digital dihapus dari sidebar, navbar desktop & bilah HP (layar tiket sesudah pendaftaran tetap ada); v3.12.5: pengaturan footer tersimpan di server
+const CACHE_NAME = 'sapa-ptun-pwa-v3.12.7'; // v3.12.7: kolom Kode Unit ({{KODE_UNIT}} struk) ditambahkan ke Pengaturan Sistem — sebelumnya tidak ada kolomnya sama sekali; v3.12.6: menu Tiket Digital dihapus
 const STATIC_ASSETS = [
   './',
   './index.html',
