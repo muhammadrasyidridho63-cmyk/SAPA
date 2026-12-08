@@ -5639,24 +5639,6 @@ window.AppUI = (function () {
       toast((res && res.message) || 'Petugas resepsionis dipanggil!', 'success');
     };
 
-    document.getElementById('btn-cek-qr-manual').onclick = function () {
-      document.getElementById('modal-info-title').textContent = 'Verifikasi Tiket Tamu';
-      document.getElementById('modal-info-body').innerHTML = [
-        '<div class="flex flex-col gap-3">',
-        '  <p class="text-xs text-on-surface-variant">Masukkan Kode Tiket (contoh: <code>PTSP-20261112-001</code>) untuk mengecek keaslian dan status terkini.</p>',
-        '  <input id="inp-verif-id" type="text" placeholder="PTSP-..." class="w-full h-10 px-3 rounded-lg border border-outline-variant text-sm" />',
-        '  <button type="button" id="btn-run-verif" class="h-10 rounded-lg bg-primary-container text-white text-xs font-bold">Cek Status Tiket</button>',
-        '  <div id="verif-res-box" class="hidden p-3 rounded-xl bg-surface-container-low text-xs"></div>',
-        '</div>'
-      ].join('');
-      document.getElementById('modal-info').classList.remove('hidden');
-      document.getElementById('btn-run-verif').onclick = async function () {
-        const id = document.getElementById('inp-verif-id').value.trim();
-        if (!id) return;
-        await showVerificationResult(id, '');
-      };
-    };
-
     // Kiosk Display Controls (Halaman Publik)
     const btnKioskFs = document.getElementById('btn-kiosk-fullscreen');
     if (btnKioskFs) btnKioskFs.onclick = toggleTvFullscreen;
