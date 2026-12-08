@@ -30,7 +30,8 @@ window.AppUI = (function () {
     pollTimer: null,
     charts: { tren: null, dist: null },
     pendingRedirectView: null,
-    pendingLogoBase64: ''
+    pendingLogoBase64: '',
+    pendingSkmThumbBase64: ''
   };
 
   const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -861,6 +862,7 @@ window.AppUI = (function () {
     renderPimpinanGrid();
     renderRuangSidangSelects();
     applyFooterSettings();
+    applySkmSettings();
     if (state.view === 'sidang') renderJadwalOptions();
     if (state.view === 'pantau') renderPantau();
     renderDisplayQueue(false);
@@ -3068,6 +3070,158 @@ window.AppUI = (function () {
         toast('Footer berhasil dikembalikan ke pengaturan bawaan.', 'info');
       };
     }
+
+    // Pengaturan Survey Kepuasan Masyarakat (SKM) — Upload Thumbnail & URL Survey
+    const fileSkmThumb = document.getElementById('cfg-skm-thumb-file');
+    if (fileSkmThumb) {
+      fileSkmThumb.onchange = function () {
+        const f = fileSkmThumb.files && fileSkmThumb.files[0];
+        if (!f) return;
+        const lbl = document.getElementById('cfg-skm-thumb-label');
+        if (lbl) lbl.textContent = f.name.slice(0, 20);
+
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const src = ev.target.result;
+          if (f.type === 'image/svg+xml') {
+            state.pendingSkmThumbBase64 = src;
+            applySkmPreview(src);
+            return;
+          }
+          const img = new Image();
+          img.onload = function () {
+            const maxW = 640;
+            const scale = Math.min(1, maxW / Math.max(img.width, 1));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            const mimeOut = f.type === 'image/png' ? 'image/png' : 'image/jpeg';
+            const outData = mimeOut === 'image/png'
+              ? canvas.toDataURL('image/png')
+              : canvas.toDataURL('image/jpeg', 0.86);
+            state.pendingSkmThumbBase64 = outData;
+            applySkmPreview(outData);
+          };
+          img.src = src;
+        };
+        reader.readAsDataURL(f);
+      };
+    }
+
+    const inSkmThumbUrl = document.getElementById('cfg-skm-thumb-url');
+    if (inSkmThumbUrl) {
+      inSkmThumbUrl.oninput = function () {
+        state.pendingSkmThumbBase64 = '';
+        if (fileSkmThumb) fileSkmThumb.value = '';
+        const lbl = document.getElementById('cfg-skm-thumb-label');
+        if (lbl) lbl.textContent = 'Pilih PNG / JPG / WebP';
+        const v = inSkmThumbUrl.value.trim();
+        applySkmPreview(v || DEFAULT_SKM_THUMB_URL);
+      };
+    }
+
+    const inSkmUrl = document.getElementById('cfg-skm-url');
+    const inSkmAktif = document.getElementById('cfg-skm-aktif');
+    if (inSkmUrl) inSkmUrl.oninput = updateSkmAdminStatusNote;
+    if (inSkmAktif) inSkmAktif.onchange = updateSkmAdminStatusNote;
+
+    const formSkmAdmin = document.getElementById('form-skm-admin');
+    if (formSkmAdmin) {
+      formSkmAdmin.onsubmit = async function (e) {
+        e.preventDefault();
+        const urlVal = (document.getElementById('cfg-skm-url').value || '').trim();
+        const aktifVal = document.getElementById('cfg-skm-aktif').checked ? '1' : '0';
+        const judulVal = (document.getElementById('cfg-skm-judul').value || '').trim() || DEFAULT_SKM_SETTINGS.judul;
+        const deskVal = (document.getElementById('cfg-skm-desk').value || '').trim() || DEFAULT_SKM_SETTINGS.desk;
+        const thumbUrlVal = (document.getElementById('cfg-skm-thumb-url').value || '').trim();
+        const b64Val = state.pendingSkmThumbBase64 || '';
+
+        if (urlVal && !/^https?:\/\//i.test(urlVal)) {
+          toast('URL Aplikasi Survey harus diawali https:// atau http://', 'warning');
+          document.getElementById('cfg-skm-url').focus();
+          return;
+        }
+
+        const btn = document.getElementById('btn-skm-save');
+        const oldHtml = btn ? btn.innerHTML : '';
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Menyimpan...';
+        }
+
+        const payload = {
+          SKM_AKTIF: aktifVal,
+          SKM_URL: urlVal,
+          SKM_JUDUL: judulVal,
+          SKM_DESK: deskVal,
+          thumbBase64: b64Val,
+          thumbUrl: b64Val ? '' : thumbUrlVal
+        };
+        if (!b64Val && !thumbUrlVal) {
+          const cur = getSkmSettings();
+          if (!cur.thumbUrl) payload.SKM_THUMB_URL = '';
+        }
+
+        const res = await window.ApiClient.call('skm.simpan', payload);
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = oldHtml;
+        }
+
+        if (!res || !res.success) {
+          toast((res && res.message) || 'Gagal menyimpan pengaturan SKM.', 'error');
+          return;
+        }
+
+        state.pendingSkmThumbBase64 = '';
+        if (fileSkmThumb) fileSkmThumb.value = '';
+        const lbl = document.getElementById('cfg-skm-thumb-label');
+        if (lbl) lbl.textContent = 'Pilih PNG / JPG / WebP';
+
+        if (!state.boot) state.boot = { pengaturan: {} };
+        if (!state.boot.pengaturan) state.boot.pengaturan = {};
+        if (res.data) Object.assign(state.boot.pengaturan, res.data);
+
+        applySkmSettings();
+        loadAdminSkmForm();
+        toast(res.message || 'Pengaturan Survey Kepuasan (SKM) berhasil disimpan!', 'success');
+        loadBootPublic(false);
+      };
+    }
+
+    const btnSkmThumbReset = document.getElementById('btn-skm-thumb-reset');
+    if (btnSkmThumbReset) {
+      btnSkmThumbReset.onclick = async function () {
+        state.pendingSkmThumbBase64 = '';
+        if (fileSkmThumb) fileSkmThumb.value = '';
+        const lbl = document.getElementById('cfg-skm-thumb-label');
+        if (lbl) lbl.textContent = 'Pilih PNG / JPG / WebP';
+        if (inSkmThumbUrl) inSkmThumbUrl.value = '';
+        applySkmPreview(DEFAULT_SKM_THUMB_URL);
+
+        const res = await window.ApiClient.call('skm.simpan', {
+          resetThumb: true,
+          SKM_AKTIF: document.getElementById('cfg-skm-aktif').checked ? '1' : '0',
+          SKM_URL: (document.getElementById('cfg-skm-url').value || '').trim(),
+          SKM_JUDUL: (document.getElementById('cfg-skm-judul').value || '').trim(),
+          SKM_DESK: (document.getElementById('cfg-skm-desk').value || '').trim()
+        });
+
+        if (!res || !res.success) {
+          toast((res && res.message) || 'Gagal mereset thumbnail SKM.', 'error');
+          loadAdminSkmForm();
+          return;
+        }
+        if (!state.boot) state.boot = { pengaturan: {} };
+        if (!state.boot.pengaturan) state.boot.pengaturan = {};
+        if (res.data) Object.assign(state.boot.pengaturan, res.data);
+        applySkmSettings();
+        loadAdminSkmForm();
+        toast(res.message || 'Thumbnail SKM dikembalikan ke bawaan.', 'info');
+        loadBootPublic(false);
+      };
+    }
   }
 
   function resetRuangForm() {
@@ -3734,6 +3888,13 @@ window.AppUI = (function () {
       if (!state.boot.pengaturan) state.boot.pengaturan = {};
       state.boot.pengaturan.RUANG_SIDANG_JSON = p.RUANG_SIDANG_JSON;
     }
+    ['SKM_AKTIF', 'SKM_URL', 'SKM_JUDUL', 'SKM_DESK', 'SKM_THUMB_URL'].forEach(function (k) {
+      if (typeof p[k] !== 'undefined') {
+        if (!state.boot) state.boot = { pengaturan: {} };
+        if (!state.boot.pengaturan) state.boot.pengaturan = {};
+        state.boot.pengaturan[k] = p[k];
+      }
+    });
     renderAdminLoketList();
     renderAdminPeranList();
     renderAdminRuangList();
@@ -3744,6 +3905,9 @@ window.AppUI = (function () {
 
     // Muat Pengaturan Footer & Tautan Penting
     loadAdminFooterForm();
+
+    // Muat Pengaturan Survey Kepuasan Masyarakat (SKM)
+    loadAdminSkmForm();
 
     applyMaskedSecrets(res.data.rahasia || {});
     loadWaStatus();
@@ -4988,6 +5152,120 @@ window.AppUI = (function () {
   }
 
   // ==========================================================================
+  // PENGATURAN KARTU THUMBNAIL SURVEY KEPUASAN MASYARAKAT (SKM)
+  // ==========================================================================
+  const DEFAULT_SKM_THUMB_URL = './img/skm-thumbnail.svg';
+  const DEFAULT_SKM_SETTINGS = {
+    aktif: '1',
+    url: '',
+    judul: 'Survey Kepuasan Masyarakat',
+    desk: 'Berikan penilaian atas layanan kami secara cepat & mudah.',
+    thumbUrl: ''
+  };
+
+  function getSkmSettings() {
+    const p = (state.boot && state.boot.pengaturan) || {};
+    return {
+      aktif: p.SKM_AKTIF === '0' ? '0' : '1',
+      url: String(p.SKM_URL || '').trim(),
+      judul: String(p.SKM_JUDUL || '').trim() || DEFAULT_SKM_SETTINGS.judul,
+      desk: String(p.SKM_DESK || '').trim() || DEFAULT_SKM_SETTINGS.desk,
+      thumbUrl: String(p.SKM_THUMB_URL || '').trim()
+    };
+  }
+
+  function applySkmPreview(src) {
+    const box = document.getElementById('cfg-skm-thumb-preview');
+    if (!box) return;
+    const effective = String(src || '').trim() || DEFAULT_SKM_THUMB_URL;
+    let img = box.querySelector('img');
+    if (!img) {
+      box.innerHTML = '';
+      img = document.createElement('img');
+      box.appendChild(img);
+    }
+    img.alt = 'Pratinjau Thumbnail SKM';
+    img.onerror = function () {
+      this.onerror = null;
+      this.src = DEFAULT_SKM_THUMB_URL;
+    };
+    img.src = effective;
+  }
+
+  function applySkmSettings(overrideCfg) {
+    const st = overrideCfg || getSkmSettings();
+    const card = document.getElementById('kiosk-skm-card');
+    const helpCard = document.getElementById('kiosk-help-card');
+    if (!card) return;
+
+    const aktif = st.aktif !== '0';
+    card.classList.toggle('hidden', !aktif);
+    if (helpCard) helpCard.classList.toggle('skm-help-full', !aktif);
+
+    const thumbEl = document.getElementById('kiosk-skm-thumb');
+    if (thumbEl) {
+      thumbEl.onerror = function () {
+        this.onerror = null;
+        this.src = DEFAULT_SKM_THUMB_URL;
+      };
+      thumbEl.src = st.thumbUrl || DEFAULT_SKM_THUMB_URL;
+    }
+
+    const judulEl = document.getElementById('kiosk-skm-judul');
+    const deskEl = document.getElementById('kiosk-skm-desk');
+    const ctaEl = document.getElementById('kiosk-skm-cta-label');
+    if (judulEl) judulEl.textContent = st.judul || DEFAULT_SKM_SETTINGS.judul;
+    if (deskEl) deskEl.textContent = st.desk || DEFAULT_SKM_SETTINGS.desk;
+
+    if (st.url) {
+      card.href = st.url;
+      card.setAttribute('target', '_blank');
+      card.setAttribute('data-has-url', '1');
+      if (ctaEl) ctaEl.textContent = 'Isi Survei Sekarang';
+    } else {
+      card.href = '#skm';
+      card.removeAttribute('target');
+      card.setAttribute('data-has-url', '0');
+      if (ctaEl) ctaEl.textContent = 'Tautan Belum Diatur';
+    }
+  }
+
+  function updateSkmAdminStatusNote() {
+    const noteEl = document.getElementById('cfg-skm-status-note');
+    if (!noteEl) return;
+    const aktifEl = document.getElementById('cfg-skm-aktif');
+    const urlEl = document.getElementById('cfg-skm-url');
+    const aktif = !aktifEl || aktifEl.checked;
+    const urlVal = urlEl ? urlEl.value.trim() : '';
+    if (!aktif) {
+      noteEl.textContent = 'Status: Kartu SKM disembunyikan dari Beranda (Help Bar tampil penuh).';
+    } else if (urlVal) {
+      noteEl.textContent = 'Status: Aktif & tampil sejajar Help Bar di Beranda.';
+    } else {
+      noteEl.textContent = 'Status: Kartu tampil di Beranda, silakan isi URL aplikasi survei Anda.';
+    }
+  }
+
+  function loadAdminSkmForm() {
+    const st = getSkmSettings();
+    const inAktif = document.getElementById('cfg-skm-aktif');
+    const inUrl = document.getElementById('cfg-skm-url');
+    const inJudul = document.getElementById('cfg-skm-judul');
+    const inDesk = document.getElementById('cfg-skm-desk');
+    const inThumbUrl = document.getElementById('cfg-skm-thumb-url');
+
+    if (inAktif) inAktif.checked = st.aktif !== '0';
+    if (inUrl) inUrl.value = st.url || '';
+    if (inJudul) inJudul.value = st.judul || DEFAULT_SKM_SETTINGS.judul;
+    if (inDesk) inDesk.value = st.desk || DEFAULT_SKM_SETTINGS.desk;
+    if (inThumbUrl) {
+      inThumbUrl.value = (st.thumbUrl && st.thumbUrl.indexOf('data:') !== 0) ? st.thumbUrl : '';
+    }
+    applySkmPreview(st.thumbUrl || DEFAULT_SKM_THUMB_URL);
+    updateSkmAdminStatusNote();
+  }
+
+  // ==========================================================================
   // LOGIN / LOGOUT (PIN & GOOGLE OAUTH 2.0), BANTUAN & VERIFIKASI QR
   // ==========================================================================
   let googleOAuthInitialized = false;
@@ -5592,6 +5870,16 @@ window.AppUI = (function () {
     checkUrlDisplayParams();
     initDisplayView();
     applyFooterSettings();
+    applySkmSettings();
+    const skmCardEl = document.getElementById('kiosk-skm-card');
+    if (skmCardEl) {
+      skmCardEl.onclick = function (e) {
+        if (skmCardEl.getAttribute('data-has-url') !== '1') {
+          e.preventDefault();
+          toast('Tautan Survey Kepuasan (SKM) belum diatur oleh Admin di menu Pengaturan.', 'info');
+        }
+      };
+    }
     renderDisplayQueue(false);
 
     // Navigation click listeners

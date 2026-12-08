@@ -401,3 +401,66 @@ body.is-staff-view #view-display {
   width: 100% !important;
   height: 100% !important;
 }
+
+/* Kartu Thumbnail Survey Kepuasan Masyarakat (SKM) — Opsi 2 Bento Sejajar Help Bar */
+.skm-help-full {
+  grid-column: 1 / -1 !important;
+}
+.skm-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.22s var(--ease-ui), box-shadow 0.22s var(--ease-ui), border-color 0.22s var(--ease-ui);
+}
+.skm-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(1, 45, 29, 0.12);
+  border-color: rgba(212, 160, 23, 0.65);
+}
+.skm-thumb-box {
+  width: 144px;
+  aspect-ratio: 16 / 9;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #012d1d;
+  border: 1px solid rgba(1, 45, 29, 0.12);
+}
+.skm-thumb-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s var(--ease-ui);
+}
+.skm-card:hover .skm-thumb-box img {
+  transform: scale(1.04);
+}
+.skm-thumb-preview {
+  width: 176px;
+  aspect-ratio: 16 / 9;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #012d1d;
+  border: 2px solid rgba(255, 198, 65, 0.55);
+}
+.skm-thumb-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.skm-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (max-width: 639px) {
+  .skm-card-inner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .skm-thumb-box {
+    width: 100%;
+    max-width: 100%;
+  }
+}

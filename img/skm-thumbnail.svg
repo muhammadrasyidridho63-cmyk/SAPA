@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none">
+  <defs>
+    <linearGradient id="skmBg" x1="0" y1="0" x2="320" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#012d1d"/>
+      <stop offset="100%" stop-color="#1b4332"/>
+    </linearGradient>
+    <linearGradient id="skmGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffd56b"/>
+      <stop offset="100%" stop-color="#ffc641"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="180" rx="14" fill="url(#skmBg)"/>
+  <circle cx="290" cy="24" r="76" fill="#ffffff" fill-opacity="0.06"/>
+  <circle cx="32" cy="164" r="56" fill="#ffc641" fill-opacity="0.1"/>
+  <!-- Kartu Survei -->
+  <rect x="26" y="28" width="136" height="124" rx="12" fill="#ffffff" fill-opacity="0.96"/>
+  <rect x="42" y="46" width="54" height="8" rx="4" fill="#012d1d"/>
+  <rect x="42" y="62" width="96" height="5" rx="2.5" fill="#cbd5e1"/>
+  <rect x="42" y="74" width="76" height="5" rx="2.5" fill="#cbd5e1"/>
+  <!-- 5 Bintang Penilaian -->
+  <g transform="translate(42, 94)" fill="url(#skmGold)">
+    <path d="M9 0l2.7 5.5 6.1.9-4.4 4.3 1 6.1L9 13.9l-5.4 2.9 1-6.1L.2 6.4l6.1-.9L9 0z"/>
+    <path transform="translate(21,0)" d="M9 0l2.7 5.5 6.1.9-4.4 4.3 1 6.1L9 13.9l-5.4 2.9 1-6.1L.2 6.4l6.1-.9L9 0z"/>
+    <path transform="translate(42,0)" d="M9 0l2.7 5.5 6.1.9-4.4 4.3 1 6.1L9 13.9l-5.4 2.9 1-6.1L.2 6.4l6.1-.9L9 0z"/>
+    <path transform="translate(63,0)" d="M9 0l2.7 5.5 6.1.9-4.4 4.3 1 6.1L9 13.9l-5.4 2.9 1-6.1L.2 6.4l6.1-.9L9 0z"/>
+    <path transform="translate(84,0)" d="M9 0l2.7 5.5 6.1.9-4.4 4.3 1 6.1L9 13.9l-5.4 2.9 1-6.1L.2 6.4l6.1-.9L9 0z"/>
+  </g>
+  <!-- Tombol mini dalam ilustrasi -->
+  <rect x="42" y="124" width="104" height="14" rx="7" fill="#012d1d"/>
+  <rect x="64" y="129.5" width="60" height="3" rx="1.5" fill="#ffd56b"/>
+  <!-- Sisi Kanan: Lencana Verifikasi & Teks SKM -->
+  <circle cx="236" cy="70" r="30" fill="#ffc641" fill-opacity="0.18" stroke="#ffc641" stroke-width="2"/>
+  <path d="M223 70.5l8.5 8.5 18-18" stroke="#ffd56b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="192" y="114" width="88" height="24" rx="12" fill="#ffc641"/>
+  <text x="236" y="130" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="800" fill="#012d1d" letter-spacing="0.8">SKM • IKM</text>
+</svg>

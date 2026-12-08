@@ -7,7 +7,7 @@
  * - Aset statis lokal memakai Stale-While-Revalidate (tampil instan 0ms + update latar belakang)
  * ============================================================================
  */
-const CACHE_NAME = 'sapa-ptun-pwa-v3.12.7'; // v3.12.7: kolom Kode Unit ({{KODE_UNIT}} struk) ditambahkan ke Pengaturan Sistem — sebelumnya tidak ada kolomnya sama sekali; v3.12.6: menu Tiket Digital dihapus
+const CACHE_NAME = 'sapa-ptun-pwa-v3.12.8'; // v3.12.8: tambah thumbnail & pengaturan SKM
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -17,6 +17,7 @@ const STATIC_ASSETS = [
   './css/style.css',
   './css/tailwind.css',
   './img/logo-mahkamah-agung.svg',
+  './img/skm-thumbnail.svg',
   './js/config.js',
   './js/api.js',
   './js/pwa.js',

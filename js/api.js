@@ -104,7 +104,7 @@ window.ApiClient = (function () {
       swrClearPrefix('admin_users');
       return;
     }
-    if (/^(pengaturan|loket|peran|ruang|logo|rahasia|struk|printer)\./i.test(action)) {
+    if (/^(pengaturan|loket|peran|ruang|logo|skm|rahasia|struk|printer)\./i.test(action)) {
       swrClearPrefix('bootPublic');
       swrClearPrefix('admin_pengaturan');
       return;
@@ -335,6 +335,11 @@ window.ApiClient = (function () {
           LOGIN_JUDUL: 'Sistem Antrean & Pendaftaran Terpadu',
           LOGIN_DESKRIPSI: 'Akses operasional loket PTSP, persidangan, pos keamanan, dan rekapitulasi pimpinan PTUN Palembang',
           LOGIN_BADGE_WBK: 'Wilayah Bebas dari Korupsi (WBK / WBBM)',
+          SKM_AKTIF: '1',
+          SKM_URL: '',
+          SKM_JUDUL: 'Survey Kepuasan Masyarakat',
+          SKM_DESK: 'Berikan penilaian atas layanan kami secara cepat & mudah.',
+          SKM_THUMB_URL: '',
           WA_GRUP_SIDANG: ''
         },
         jadwal: [
@@ -1028,6 +1033,32 @@ window.ApiClient = (function () {
         db.pengaturan.LOGO_URL = val;
         saveDb(db);
         return { success: true, data: { LOGO_URL: val }, message: 'Logo pengadilan berhasil diperbarui!' };
+      }
+      if (action === 'skm.simpan') {
+        const aktif = (data.SKM_AKTIF === '0' || data.SKM_AKTIF === 0 || data.SKM_AKTIF === false) ? '0' : '1';
+        db.pengaturan.SKM_AKTIF = aktif;
+        if (typeof data.SKM_URL === 'string') db.pengaturan.SKM_URL = data.SKM_URL.trim();
+        if (typeof data.SKM_JUDUL === 'string') db.pengaturan.SKM_JUDUL = data.SKM_JUDUL.trim() || 'Survey Kepuasan Masyarakat';
+        if (typeof data.SKM_DESK === 'string') db.pengaturan.SKM_DESK = data.SKM_DESK.trim() || 'Berikan penilaian atas layanan kami secara cepat & mudah.';
+        if (data.resetThumb) {
+          db.pengaturan.SKM_THUMB_URL = '';
+        } else if (data.thumbBase64) {
+          db.pengaturan.SKM_THUMB_URL = data.thumbBase64;
+        } else if (typeof data.thumbUrl === 'string' && data.thumbUrl.trim()) {
+          db.pengaturan.SKM_THUMB_URL = data.thumbUrl.trim();
+        }
+        saveDb(db);
+        return {
+          success: true,
+          data: {
+            SKM_AKTIF: db.pengaturan.SKM_AKTIF,
+            SKM_URL: db.pengaturan.SKM_URL,
+            SKM_JUDUL: db.pengaturan.SKM_JUDUL,
+            SKM_DESK: db.pengaturan.SKM_DESK,
+            SKM_THUMB_URL: db.pengaturan.SKM_THUMB_URL || ''
+          },
+          message: data.resetThumb ? 'Thumbnail SKM dikembalikan ke bawaan.' : 'Pengaturan Survey Kepuasan (SKM) berhasil disimpan!'
+        };
       }
       if (action === 'rahasia.simpan') return { success: true, data: { WA_GATEWAY_TOKEN: { ada: true, samar: 'DEMO••••••XYZ' } }, message: 'Rahasia disimpan (Simulasi).' };
       if (action === 'wa.cekStatus') {
