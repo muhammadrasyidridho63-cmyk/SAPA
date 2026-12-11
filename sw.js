@@ -7,7 +7,7 @@
  * - Aset statis lokal memakai Stale-While-Revalidate (tampil instan 0ms + update latar belakang)
  * ============================================================================
  */
-const CACHE_NAME = 'sapa-ptun-pwa-v3.12.13'; // v3.12.13: tren dashboard memuat Tamu Pimpinan; sebelumnya v3.12.12 dashboard admin gaya CRM (donut distribusi jalur)
+const CACHE_NAME = 'sapa-ptun-pwa-v3.12.14'; // v3.12.14: kartu KPI Tamu Pimpinan (lima KPI) + tren Pimpinan v3.12.13; sebelumnya v3.12.12 dashboard admin gaya CRM (donut distribusi jalur)
 const STATIC_ASSETS = [
   './',
   './index.html',

@@ -2009,11 +2009,22 @@ window.AppUI = (function () {
     document.getElementById('d-kpi-ptsp-pct').textContent = (tot ? Math.round((k.totalPtsp / tot) * 100) : 0) + '% dari total kunjungan';
     document.getElementById('d-kpi-sidang-pct').textContent = (tot ? Math.round((k.totalSidang / tot) * 100) : 0) + '% dari total kunjungan';
     document.getElementById('d-kpi-durasi').textContent = (k.rataDurasiMenit || 0) + ' m';
+    // v3.12.14: kartu KPI Tamu Pimpinan — totalPimpinan asli backend;
+    // fallback sama seperti donut bila field hilang/tidak valid.
+    const nPimKpi = (k.totalPimpinan != null && isFinite(Number(k.totalPimpinan)))
+      ? Math.max(0, Number(k.totalPimpinan))
+      : Math.max(0, (Number(k.totalPengunjung) || 0) - Math.max(0, Number(k.totalPtsp) || 0) - Math.max(0, Number(k.totalSidang) || 0));
+    const elPim = document.getElementById('d-kpi-pimpinan');
+    if (elPim) elPim.textContent = nPimKpi;
+    const elPimPct = document.getElementById('d-kpi-pimpinan-pct');
+    if (elPimPct) elPimPct.textContent = (tot > 0 ? Math.round((nPimKpi / tot) * 100) : 0) + '% dari total kunjungan';
     // DASHBOARD CRM: lebar bar = persentase asli KPI, bukan hiasan
     const barP = document.getElementById('dashcrm-bar-ptsp');
     const barS = document.getElementById('dashcrm-bar-sidang');
     if (barP) barP.style.width = (tot ? Math.min(100, Math.round((k.totalPtsp / tot) * 100)) : 0) + '%';
     if (barS) barS.style.width = (tot ? Math.min(100, Math.round((k.totalSidang / tot) * 100)) : 0) + '%';
+    const barM = document.getElementById('dashcrm-bar-pimpinan');
+    if (barM) barM.style.width = (tot > 0 ? Math.min(100, Math.round((nPimKpi / tot) * 100)) : 0) + '%';
     renderDashcrmPanel();
 
     renderDashboardCharts();
