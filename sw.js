@@ -7,7 +7,7 @@
  * - Aset statis lokal memakai Stale-While-Revalidate (tampil instan 0ms + update latar belakang)
  * ============================================================================
  */
-const CACHE_NAME = 'sapa-ptun-pwa-v3.12.15'; // v3.12.15: label dashboard Layanan PTSP/Layanan Persidangan (KPI + tren); sebelumnya v3.12.14 kartu KPI Tamu Pimpinan + tren Pimpinan
+const CACHE_NAME = 'sapa-ptun-pwa-v3.12.16'; // v3.12.16: lonceng notifikasi petugas (pendaftaran PTSP + Tamu Pimpinan, backend 2.5.10); sebelumnya v3.12.15 label dashboard Layanan PTSP/Layanan Persidangan
 const STATIC_ASSETS = [
   './',
   './index.html',

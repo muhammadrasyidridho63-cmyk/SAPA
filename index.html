@@ -196,6 +196,44 @@
     @media(max-width:1149px){.dashcrm-head{flex-direction:column;align-items:stretch}.dashcrm-tools{justify-content:flex-start}}
     @media print{.dashcrm-tools .no-print{display:none!important}.dashcrm-card{box-shadow:none}}
   </style>
+  <style id="sapa-lonceng-20261211-css">
+    /* LONCENG NOTIFIKASI PETUGAS v3.12.16 (PTSP + Tamu Pimpinan).
+       Semua class baru berawalan lonceng- (tailwind.css statis tidak
+       disentuh). Aturan [hidden] wajib agar display:flex tidak menimpakan
+       atribut hidden. */
+    .lonceng-wrap{position:relative;flex:0 0 auto}
+    .lonceng-wrap[hidden],.lonceng-panel[hidden],.lonceng-badge[hidden]{display:none!important}
+    .lonceng-btn{position:relative;width:36px;height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.08);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+    .lonceng-btn:hover{background:rgba(255,255,255,.16)}
+    .lonceng-btn .material-symbols-outlined{font-size:20px}
+    .lonceng-badge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#c62828;color:#fff;font-size:10px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 0 0 2px #012d1d}
+    .lonceng-panel{position:absolute;right:0;top:calc(100% + 8px);width:min(370px,92vw);background:#fff;color:#17211c;border:1px solid #dfe6e1;border-radius:14px;box-shadow:0 14px 36px rgba(1,45,29,.22);z-index:90;overflow:hidden;text-align:left}
+    .lonceng-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid #e6ece8}
+    .lonceng-judul{font-size:14px;font-weight:800;margin:0}
+    .lonceng-sub{font-size:11px;color:#66736c;margin-top:1px}
+    .lonceng-head-tools{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+    .lonceng-tool{border:0;background:transparent;color:#1b4332;font-size:11px;font-weight:700;cursor:pointer;padding:6px 7px;border-radius:8px;display:inline-flex;align-items:center;gap:3px}
+    .lonceng-tool:hover{background:#eef3f0}
+    .lonceng-tool .material-symbols-outlined{font-size:17px}
+    .lonceng-list{max-height:min(430px,65vh);overflow-y:auto}
+    .lonceng-item{display:flex;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid #eef1ee;background:#fff;padding:11px 14px;cursor:pointer;font:inherit}
+    .lonceng-item:hover{background:#f5f8f6}
+    .lonceng-item.belum{background:#f2f7f3}
+    .lonceng-dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:0 0 auto;background:transparent}
+    .lonceng-item.belum .lonceng-dot{background:#c62828}
+    .lonceng-ikon{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:0 0 auto;color:#fff}
+    .lonceng-ikon .material-symbols-outlined{font-size:19px}
+    .lonceng-ikon-ptsp{background:#1b4332}.lonceng-ikon-pimpinan{background:#00309d}
+    .lonceng-isi{min-width:0;flex:1}
+    .lonceng-baris1{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+    .lonceng-nama{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .lonceng-jam{font-size:11px;color:#7a867f;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .lonceng-detail{font-size:12px;color:#435149;margin-top:1px;line-height:1.4;overflow-wrap:anywhere}
+    .lonceng-antrean{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.02em;background:#e8efe9;color:#1b4332;border-radius:99px;padding:1px 7px;margin-right:4px;vertical-align:1px}
+    .lonceng-antrean-pimpinan{background:#e3eafb;color:#00309d}
+    .lonceng-kosong{padding:26px 16px;text-align:center;font-size:12px;color:#7a867f;line-height:1.5}
+    @media print{.lonceng-wrap{display:none!important}}
+  </style>
   <script defer src="./js/config.js"></script>
   <script defer src="./js/api.js"></script>
   <script defer src="./js/pwa.js"></script>
@@ -395,6 +433,28 @@
             <span id="sync-status-label" class="text-[11px] text-secondary-fixed tracking-wide uppercase font-semibold leading-none">Live Sync WIB</span>
           </div>
           <span id="live-clock" class="text-xs font-mono tabular-nums text-white/90 font-medium leading-none mt-1">--:--:-- WIB</span>
+        </div>
+
+        <!-- Lonceng Notifikasi Petugas v3.12.16: hanya staf login, hanya
+             layar Pantau/Dashboard (tidak di publik/formulir/Display TV) -->
+        <div class="lonceng-wrap" id="lonceng-wrap" hidden>
+          <button type="button" class="lonceng-btn" id="btn-lonceng" title="Notifikasi pendaftaran PTSP & Tamu Pimpinan" aria-label="Notifikasi pendaftaran PTSP dan Tamu Pimpinan" aria-haspopup="true" aria-expanded="false">
+            <span class="material-symbols-outlined">notifications</span>
+            <span class="lonceng-badge" id="lonceng-badge" hidden>0</span>
+          </button>
+          <div class="lonceng-panel" id="lonceng-panel" hidden>
+            <div class="lonceng-head">
+              <div>
+                <p class="lonceng-judul">Notifikasi Pendaftaran</p>
+                <p class="lonceng-sub">Layanan PTSP &amp; Tamu Pimpinan hari ini</p>
+              </div>
+              <div class="lonceng-head-tools">
+                <button type="button" class="lonceng-tool" id="btn-lonceng-bunyi" title="Bunyi notifikasi"></button>
+                <button type="button" class="lonceng-tool" id="btn-lonceng-semua" title="Tandai semua dibaca">Tandai semua dibaca</button>
+              </div>
+            </div>
+            <div class="lonceng-list" id="lonceng-list"></div>
+          </div>
         </div>
 
         <div class="relative" id="user-menu-wrap">

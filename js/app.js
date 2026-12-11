@@ -568,6 +568,7 @@ window.AppUI = (function () {
     if (target === 'pantau') loadPantauData(true);
     if (target === 'dashboard') loadDashboardData();
 
+    loncengRender(); // v3.12.16: lonceng hanya di layar Pantau/Dashboard
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -649,6 +650,7 @@ window.AppUI = (function () {
     if (btnAturRuang) {
       btnAturRuang.classList.toggle('hidden', !(u && u.role === 'Admin'));
     }
+    loncengSinkronSesi(); // v3.12.16: mulai/hentikan polling lonceng mengikuti sesi
   }
 
   async function loadBootPublic(useCacheFirst) {
@@ -5948,6 +5950,327 @@ window.AppUI = (function () {
   // ==========================================================================
   // INIT
   // ==========================================================================
+  // ==========================================================================
+  // LONCENG NOTIFIKASI PETUGAS v3.12.16 — PTSP + TAMU PIMPINAN
+  // - Hanya staf yang login, dan hanya tampil di layar Pantau/Dashboard
+  //   (tidak di publik, formulir, tiket, atau Display TV). Di luar layar
+  //   staf polling tetap jalan diam-diam tanpa toast/bunyi; badge menunggu
+  //   saat petugas kembali.
+  // - Sidang TIDAK ikut (tetap WA grup pihak inti). No_HP tidak pernah
+  //   dikirim backend untuk lonceng.
+  // - Polling 30 detik ke action lonceng.list yang ringan: klien mengirim
+  //   versi terakhir, backend menjawab "tidak berubah" tanpa membaca sheet
+  //   bila belum ada pendaftaran/perubahan PTSP/Pimpinan.
+  // - Transport sengaja fetch langsung (bukan ApiClient.call): api.js live
+  //   belum mengenal lonceng.list sebagai aksi baca, sehingga ApiClient.call
+  //   akan menganggapnya tulisan dan menghapus SELURUH cache SWR tiap
+  //   polling. URL & token tetap diambil dari ApiClient.
+  // - Status dibaca per perangkat + per pengguna di localStorage (bukan
+  //   server): cukup untuk lonceng, tanpa sheet/kolom baru, dan petugas lain
+  //   tetap melihat notifikasinya sendiri.
+  // - Polling pertama sesudah login tidak membunyikan/toast pendaftaran lama
+  //   hari ini (tetap tampil sebagai belum dibaca). Bunyi WebAudio tanpa file,
+  //   baru bisa berbunyi sesudah interaksi pengguna (aturan autoplay browser).
+  // ==========================================================================
+  const LONCENG_INTERVAL_MS = 30000;
+  const LONCENG_PERAN = ['Admin', 'Satpam', 'PTSP', 'Panitera', 'Sidang'];
+  const lonceng = {
+    items: [],
+    versi: '',
+    tanggal: '',
+    timer: null,
+    jalan: false,        // request sedang terbang (cegah tumpang tindih)
+    sudahPollPertama: false,
+    dikenal: {},         // id yang sudah pernah terlihat sesi ini
+    pengguna: '',        // username pemilik polling saat ini
+    audioCtx: null,
+    sudahInteraksi: false,
+    terpasang: false
+  };
+
+  function loncengPengguna() {
+    const u = (window.ApiClient && window.ApiClient.getUser) ? window.ApiClient.getUser() : null;
+    if (!u || LONCENG_PERAN.indexOf(u.role) === -1) return null;
+    return u;
+  }
+
+  function loncengLayarStaf() {
+    return state.view === 'pantau' || state.view === 'dashboard';
+  }
+
+  function loncengKunciDibaca() {
+    return 'SAPA_LONCENG_DIBACA_' + String(lonceng.pengguna || '-').toLowerCase();
+  }
+
+  function loncengBacaDibaca() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(loncengKunciDibaca()) || 'null');
+      if (raw && raw.tanggal === lonceng.tanggal && Array.isArray(raw.ids)) {
+        const set = {};
+        raw.ids.forEach(function (id) { set[String(id)] = true; });
+        return set;
+      }
+    } catch (e) {}
+    return {};
+  }
+
+  function loncengSimpanDibaca(set) {
+    try {
+      // Hanya simpan id hari ini yang masih ada, agar localStorage tidak membengkak
+      const ids = lonceng.items.map(function (i) { return i.id; })
+        .filter(function (id) { return !!set[id]; });
+      localStorage.setItem(loncengKunciDibaca(), JSON.stringify({ tanggal: lonceng.tanggal, ids: ids }));
+    } catch (e) {}
+  }
+
+  function loncengBunyiAktif() {
+    try { return localStorage.getItem('SAPA_LONCENG_BUNYI') !== '0'; } catch (e) { return true; }
+  }
+
+  function loncengBunyikan() {
+    if (!loncengBunyiAktif() || !lonceng.sudahInteraksi) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!lonceng.audioCtx) lonceng.audioCtx = new AC();
+      const ctx = lonceng.audioCtx;
+      if (ctx.state === 'suspended') ctx.resume();
+      // Dua nada pelan (E6 -> A6), gain kecil agar tidak mengagetkan
+      [1318.5, 1760].forEach(function (freq, i) {
+        const t0 = ctx.currentTime + i * 0.14;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.06, t0 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.4);
+      });
+    } catch (e) { /* bunyi gagal tidak boleh mengganggu aplikasi */ }
+  }
+
+  function loncengJudulTab(belum) {
+    const dasar = String(document.title || '').replace(/^\(\d+\)\s+/, '');
+    document.title = belum > 0 ? ('(' + belum + ') ' + dasar) : dasar;
+  }
+
+  function loncengRender() {
+    const wrap = document.getElementById('lonceng-wrap');
+    const badge = document.getElementById('lonceng-badge');
+    const list = document.getElementById('lonceng-list');
+    const btnBunyi = document.getElementById('btn-lonceng-bunyi');
+    if (!wrap || !badge || !list) return;
+
+    const tampil = !!loncengPengguna() && loncengLayarStaf();
+    wrap.hidden = !tampil;
+    if (!tampil) {
+      const panel = document.getElementById('lonceng-panel');
+      if (panel) panel.hidden = true;
+      const btn = document.getElementById('btn-lonceng');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    if (btnBunyi) {
+      const aktif = loncengBunyiAktif();
+      btnBunyi.innerHTML = '<span class="material-symbols-outlined">' + (aktif ? 'volume_up' : 'volume_off') + '</span>';
+      btnBunyi.title = aktif ? 'Bunyi notifikasi: aktif (klik untuk matikan)' : 'Bunyi notifikasi: mati (klik untuk aktifkan)';
+    }
+
+    const dibaca = loncengBacaDibaca();
+    const belum = lonceng.items.filter(function (i) { return !dibaca[i.id]; }).length;
+    badge.hidden = belum === 0;
+    badge.textContent = belum > 99 ? '99+' : String(belum);
+    loncengJudulTab(loncengPengguna() ? belum : 0);
+
+    if (!lonceng.items.length) {
+      list.innerHTML = '<div class="lonceng-kosong">Belum ada pendaftaran Layanan PTSP atau Tamu Pimpinan hari ini.</div>';
+      return;
+    }
+    list.innerHTML = lonceng.items.map(function (i) {
+      const pimpinan = i.jalur === 'PIMPINAN';
+      const tujuan = pimpinan
+        ? ('Menghadap ' + (i.pejabat || 'Pimpinan') + (i.asal ? ' • ' + i.asal : ''))
+        : ('Loket ' + (i.loket || '-'));
+      return '<button type="button" class="lonceng-item' + (dibaca[i.id] ? '' : ' belum') + '" data-lonceng-id="' + esc(i.id) + '">' +
+        '<span class="lonceng-dot"></span>' +
+        '<span class="lonceng-ikon ' + (pimpinan ? 'lonceng-ikon-pimpinan' : 'lonceng-ikon-ptsp') + '"><span class="material-symbols-outlined">' + (pimpinan ? 'account_balance' : 'how_to_reg') + '</span></span>' +
+        '<span class="lonceng-isi">' +
+          '<span class="lonceng-baris1"><span class="lonceng-nama">' + esc(i.nama || '-') + '</span><span class="lonceng-jam">' + esc(fmtJam(i.waktu)) + '</span></span>' +
+          '<span class="lonceng-detail"><span class="lonceng-antrean' + (pimpinan ? ' lonceng-antrean-pimpinan' : '') + '">' + esc(i.antrean || '-') + '</span>' +
+          esc((pimpinan ? 'Tamu Pimpinan • ' : 'Layanan PTSP • ') + tujuan) +
+          (i.keperluan ? '<br>' + esc(i.keperluan) : '') + '</span>' +
+        '</span></button>';
+    }).join('');
+    list.querySelectorAll('[data-lonceng-id]').forEach(function (el) {
+      el.onclick = function () { loncengKlikItem(el.getAttribute('data-lonceng-id')); };
+    });
+  }
+
+  function loncengTandaiDibaca(ids) {
+    const dibaca = loncengBacaDibaca();
+    (ids || []).forEach(function (id) { dibaca[String(id)] = true; });
+    loncengSimpanDibaca(dibaca);
+    loncengRender();
+  }
+
+  function loncengKlikItem(id) {
+    const item = lonceng.items.find(function (i) { return i.id === id; });
+    loncengTandaiDibaca([id]);
+    const panel = document.getElementById('lonceng-panel');
+    if (panel) panel.hidden = true;
+    if (!item) return;
+    // Arahkan ke tab Pantau jalur terkait (fungsi navigasi yang sudah ada).
+    // Mode dipasang lagi sesudah goView karena loadPantauData memasang mode
+    // bawaan peran bila data pantau belum pernah dimuat.
+    state.pantauMode = item.jalur === 'PIMPINAN' ? 'PIMPINAN' : 'PTSP';
+    state.pantauFilter = 'ALL';
+    goView('pantau');
+    state.pantauMode = item.jalur === 'PIMPINAN' ? 'PIMPINAN' : 'PTSP';
+    state.pantauFilter = 'ALL';
+    if (state.pantau) renderPantau();
+    loncengRender();
+  }
+
+  async function loncengPoll() {
+    if (lonceng.jalan || !loncengPengguna()) return;
+    const url = (window.ApiClient && window.ApiClient.getGasUrl) ? window.ApiClient.getGasUrl() : '';
+    const token = (window.ApiClient && window.ApiClient.getToken) ? window.ApiClient.getToken() : '';
+    if (!url || !token) return; // mode demo / belum ada sesi: diam
+    lonceng.jalan = true;
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'lonceng.list', data: { versi: lonceng.versi }, token: token })
+      });
+      const json = await res.json();
+      if (json && json.code === 'UNAUTHORIZED') {
+        // Sama seperti ApiClient: bersihkan sesi, biar alur sesi-berakhir yang ada bekerja
+        if (window.ApiClient.setSession) window.ApiClient.setSession('', null);
+        window.dispatchEvent(new CustomEvent('etamu:unauthorized'));
+        return;
+      }
+      if (!json || !json.success || !json.data) return; // gagal: diam, coba lagi interval berikut
+      const d = json.data;
+      if (d.berubah === false) { lonceng.versi = String(d.versi || lonceng.versi); return; }
+      if (!Array.isArray(d.items)) return;
+
+      const pertama = !lonceng.sudahPollPertama;
+      lonceng.tanggal = String(d.tanggal || todayYmd());
+      lonceng.versi = String(d.versi || '');
+      lonceng.items = d.items;
+      const baru = d.items.filter(function (i) { return !lonceng.dikenal[i.id]; });
+      d.items.forEach(function (i) { lonceng.dikenal[i.id] = true; });
+      lonceng.sudahPollPertama = true;
+      loncengRender();
+
+      // Polling pertama tidak mengagetkan; di luar layar staf (mis. Display
+      // TV) juga tanpa toast/bunyi.
+      if (!pertama && baru.length && loncengLayarStaf()) {
+        if (baru.length === 1) {
+          const i = baru[0];
+          toast((i.jalur === 'PIMPINAN' ? 'Tamu Pimpinan baru: ' : 'Pendaftaran PTSP baru: ') +
+            (i.nama || '-') + ' (' + (i.antrean || '-') + ')', 'info');
+        } else {
+          toast(baru.length + ' pendaftaran baru PTSP / Tamu Pimpinan.', 'info');
+        }
+        loncengBunyikan();
+      }
+    } catch (e) {
+      /* jaringan gagal: diam, interval berikutnya mencoba lagi */
+    } finally {
+      lonceng.jalan = false;
+    }
+  }
+
+  function loncengBerhenti() {
+    if (lonceng.timer) { clearInterval(lonceng.timer); lonceng.timer = null; }
+    lonceng.items = [];
+    lonceng.versi = '';
+    lonceng.tanggal = '';
+    lonceng.sudahPollPertama = false;
+    lonceng.dikenal = {};
+    lonceng.pengguna = '';
+    loncengRender();
+  }
+
+  // Dipanggil dari updateAuthChip() tiap sesi berubah (login, logout,
+  // sesi berakhir, muat awal) dan dari goView() untuk tampil/sembunyi.
+  function loncengSinkronSesi() {
+    loncengPasang();
+    const u = loncengPengguna();
+    if (!u) {
+      if (lonceng.timer || lonceng.pengguna) loncengBerhenti();
+      else loncengRender();
+      return;
+    }
+    const nama = String(u.username || '');
+    if (lonceng.pengguna !== nama) {
+      // Pengguna berganti: mulai bersih agar status dibaca tidak tercampur
+      if (lonceng.timer) { clearInterval(lonceng.timer); lonceng.timer = null; }
+      lonceng.items = [];
+      lonceng.versi = '';
+      lonceng.tanggal = todayYmd();
+      lonceng.sudahPollPertama = false;
+      lonceng.dikenal = {};
+      lonceng.pengguna = nama;
+    }
+    loncengRender();
+    if (!lonceng.timer) {
+      loncengPoll();
+      lonceng.timer = setInterval(loncengPoll, LONCENG_INTERVAL_MS);
+    }
+  }
+
+  function loncengPasang() {
+    if (lonceng.terpasang) return;
+    const btn = document.getElementById('btn-lonceng');
+    const panel = document.getElementById('lonceng-panel');
+    if (!btn || !panel) return;
+    lonceng.terpasang = true;
+
+    ['pointerdown', 'keydown'].forEach(function (ev) {
+      document.addEventListener(ev, function () { lonceng.sudahInteraksi = true; }, { passive: true });
+    });
+
+    btn.onclick = function (e) {
+      e.stopPropagation();
+      lonceng.sudahInteraksi = true;
+      panel.hidden = !panel.hidden;
+      btn.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
+      if (!panel.hidden) loncengPoll(); // segarkan saat dibuka (tetap ringan: versi)
+    };
+    const btnSemua = document.getElementById('btn-lonceng-semua');
+    if (btnSemua) btnSemua.onclick = function () {
+      loncengTandaiDibaca(lonceng.items.map(function (i) { return i.id; }));
+    };
+    const btnBunyi = document.getElementById('btn-lonceng-bunyi');
+    if (btnBunyi) btnBunyi.onclick = function () {
+      lonceng.sudahInteraksi = true;
+      const next = !loncengBunyiAktif();
+      try { localStorage.setItem('SAPA_LONCENG_BUNYI', next ? '1' : '0'); } catch (e) {}
+      loncengRender();
+      if (next) loncengBunyikan();
+    };
+    document.addEventListener('click', function (e) {
+      const wrap = document.getElementById('lonceng-wrap');
+      if (wrap && !wrap.contains(e.target)) {
+        panel.hidden = true;
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        panel.hidden = true;
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
   function init() {
     if (window.ApiClient.isDemoMode()) {
       const b = document.getElementById('demo-banner');
