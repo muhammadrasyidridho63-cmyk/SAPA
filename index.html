@@ -157,7 +157,8 @@
     .dashcrm-panel-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:12px}
     .dashcrm-panel h2{font-size:15px;font-weight:800;color:#17211c;margin:0}
     .dashcrm-panel-ket{font-size:12px;color:#7a867f;margin-top:2px}
-    .dashcrm-legenda{display:flex;gap:14px;font-size:12px;font-weight:600;color:#435149}
+    .dashcrm-legenda{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 14px;font-size:12px;font-weight:600;color:#435149;max-width:100%}
+    .dashcrm-legenda>span{white-space:nowrap}
     .dashcrm-titik{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}
     .dashcrm-chart{height:256px;position:relative}
     .dashcrm-list{display:flex;flex-direction:column}
@@ -1787,7 +1788,7 @@
           <div class="dashcrm-card dashcrm-kpi">
             <div class="dashcrm-ikon dashcrm-ikon-hijau"><span class="material-symbols-outlined">support_agent</span></div>
             <div style="min-width:0;flex:1">
-              <div class="dashcrm-kpi-label">Tamu Pelayanan PTSP</div>
+              <div class="dashcrm-kpi-label">Layanan PTSP</div>
               <div><span id="d-kpi-ptsp" class="dashcrm-kpi-angka">0</span> <span class="dashcrm-kpi-satuan">Tamu</span></div>
               <div class="dashcrm-kpi-ket" id="d-kpi-ptsp-pct">0% dari total kunjungan</div>
               <div class="dashcrm-bar"><div id="dashcrm-bar-ptsp" style="background:#1b4332"></div></div>
@@ -1796,7 +1797,7 @@
           <div class="dashcrm-card dashcrm-kpi">
             <div class="dashcrm-ikon dashcrm-ikon-emas"><span class="material-symbols-outlined">gavel</span></div>
             <div style="min-width:0;flex:1">
-              <div class="dashcrm-kpi-label">Pihak Persidangan</div>
+              <div class="dashcrm-kpi-label">Layanan Persidangan</div>
               <div><span id="d-kpi-sidang" class="dashcrm-kpi-angka">0</span> <span class="dashcrm-kpi-satuan">Pihak</span></div>
               <div class="dashcrm-kpi-ket" id="d-kpi-sidang-pct">0% dari total kunjungan</div>
               <div class="dashcrm-bar"><div id="dashcrm-bar-sidang" style="background:#ffc641"></div></div>
@@ -1826,12 +1827,12 @@
             <div class="dashcrm-panel-head">
               <div>
                 <h2>Tren Kunjungan Harian</h2>
-                <p class="dashcrm-panel-ket">Perbandingan volume kunjungan PTSP, kehadiran persidangan, dan tamu pimpinan</p>
+                <p class="dashcrm-panel-ket">Perbandingan volume Layanan PTSP, Layanan Persidangan, dan Tamu Pimpinan</p>
               </div>
               <div class="dashcrm-legenda">
-                <span><span class="dashcrm-titik" style="background:#1b4332"></span>PTSP</span>
-                <span><span class="dashcrm-titik" style="background:#ffc641"></span>Sidang</span>
-                <span><span class="dashcrm-titik" style="background:#00309d"></span>Pimpinan</span>
+                <span><span class="dashcrm-titik" style="background:#1b4332"></span>Layanan PTSP</span>
+                <span><span class="dashcrm-titik" style="background:#ffc641"></span>Layanan Persidangan</span>
+                <span><span class="dashcrm-titik" style="background:#00309d"></span>Tamu Pimpinan</span>
               </div>
             </div>
             <div class="dashcrm-chart"><canvas id="chart-tren"></canvas></div>
