@@ -2031,12 +2031,21 @@ window.AppUI = (function () {
     const trenLabels = tren.map(function (t) { return t.tanggal; });
     const trenPtsp = tren.map(function (t) { return t.ptsp; });
     const trenSidang = tren.map(function (t) { return t.sidang; });
+    const trenPimpinan = tren.map(function (t) {
+      const n = Number(t && t.pimpinan);
+      return isFinite(n) && n > 0 ? n : 0;
+    });
 
     // GAS Scale Turbo: update Chart in-place tanpa destroy() untuk mencegah flicker & beban GC
     if (state.charts.tren) {
       state.charts.tren.data.labels = trenLabels;
       state.charts.tren.data.datasets[0].data = trenPtsp;
       state.charts.tren.data.datasets[1].data = trenSidang;
+      if (!state.charts.tren.data.datasets[2]) {
+        state.charts.tren.data.datasets[2] = { label: 'Tamu Pimpinan', data: trenPimpinan, backgroundColor: '#00309d', borderRadius: 6 };
+      } else {
+        state.charts.tren.data.datasets[2].data = trenPimpinan;
+      }
       state.charts.tren.update('none');
     } else {
       const ctxTren = document.getElementById('chart-tren').getContext('2d');
@@ -2046,7 +2055,8 @@ window.AppUI = (function () {
           labels: trenLabels,
           datasets: [
             { label: 'Tamu PTSP', data: trenPtsp, backgroundColor: '#1b4332', borderRadius: 6 },
-            { label: 'Pihak Persidangan', data: trenSidang, backgroundColor: '#ffc641', borderRadius: 6 }
+            { label: 'Pihak Persidangan', data: trenSidang, backgroundColor: '#ffc641', borderRadius: 6 },
+            { label: 'Tamu Pimpinan', data: trenPimpinan, backgroundColor: '#00309d', borderRadius: 6 }
           ]
         },
         options: {
