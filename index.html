@@ -70,6 +70,127 @@
     @media (prefers-reduced-motion: reduce) {
       .hadir-marquee-track.berjalan { animation: none; }
     }
+    /* v3.12.11: ukuran kartu & thumbnail SKM (inline agar tetap presisi meski style.css ter-cache) */
+    .skm-help-full { grid-column: 1 / -1 !important; }
+    .skm-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .skm-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 26px rgba(1, 45, 29, 0.12);
+      border-color: rgba(212, 160, 23, 0.65);
+    }
+    .skm-thumb-box {
+      width: 156px;
+      aspect-ratio: 16 / 9;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #012d1d;
+      border: 1px solid rgba(1, 45, 29, 0.12);
+    }
+    .skm-thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .skm-card:hover .skm-thumb-box img { transform: scale(1.04); }
+    .skm-thumb-preview {
+      width: 176px;
+      aspect-ratio: 16 / 9;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #012d1d;
+      border: 2px solid rgba(255, 198, 65, 0.55);
+    }
+    .skm-thumb-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .skm-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    @media (max-width: 639px) {
+      .skm-card-inner { flex-direction: column; align-items: stretch; }
+      .skm-thumb-box { width: 100%; max-width: 100%; }
+    }
+  </style>
+  <style id="sapa-dashboard-crm-20261211-css">
+    /* DASHBOARD CRM 2026-12-11: susunan mengikuti referensi dashboard
+       terang pilihan user, warna tetap SAPA. Semua class baru berawalan
+       dashcrm- (tailwind.css statis tidak disentuh). Scoped dashboard
+       + sidebar saja; publik/Display TV tidak berubah. */
+    /* Sidebar: nama satker membungkus, tidak terpotong */
+    #app-sidebar > div:first-child{height:auto;min-height:4rem;padding-top:.625rem;padding-bottom:.625rem}
+    #sidebar-satker-subtitle{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:172px!important;font-size:11px;line-height:1.25}
+    #app-sidebar .nav-side-btn{border-radius:.625rem}
+    #app-sidebar .nav-side-btn[class*="bg-white/15"]{background:#1b4332!important;box-shadow:inset 3px 0 0 #ffc641;font-weight:700}
+    .dashcrm-versi-sidebar{margin-left:.5rem;text-align:right;white-space:nowrap;font-size:10px;letter-spacing:-.02em;flex:0 0 auto}
+    .dashcrm-card{background:#fff;border:1px solid #e3e8e5;border-radius:14px;box-shadow:0 1px 3px rgba(1,45,29,.05)}
+    .dashcrm-card[hidden],.dashcrm-head[hidden],.dashcrm-row[hidden]{display:none!important}
+    .dashcrm-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:14px}
+    .dashcrm-sapaan{font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-.02em;color:#17211c;margin:0}
+    .dashcrm-sub{font-size:13px;color:#66736c;margin-top:3px}
+    .dashcrm-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}
+    .dashcrm-dates{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #dfe6e1;border-radius:10px;padding:5px 10px}
+    .dashcrm-dates input{border:0;background:transparent;font-size:12px;font-weight:600;color:#26332c;outline:none;min-width:0}
+    .dashcrm-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+    .dashcrm-kpi{padding:16px 18px;display:flex;gap:14px;align-items:flex-start;min-width:0}
+    .dashcrm-ikon{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:0 0 auto;color:#fff}
+    .dashcrm-ikon .material-symbols-outlined{font-size:23px}
+    .dashcrm-ikon-hijau{background:#1b4332}.dashcrm-ikon-gelap{background:#012d1d}
+    .dashcrm-ikon-emas{background:#ffc641;color:#4a3500}.dashcrm-ikon-biru{background:#00309d}
+    .dashcrm-kpi-label{font-size:12px;font-weight:600;color:#66736c}
+    .dashcrm-kpi-angka{font-size:27px;line-height:1.15;font-weight:800;letter-spacing:-.02em;color:#17211c;font-variant-numeric:tabular-nums}
+    .dashcrm-kpi-satuan{font-size:12px;font-weight:600;color:#66736c}
+    .dashcrm-kpi-ket{font-size:12px;color:#66736c;margin-top:2px}
+    .dashcrm-bar{height:5px;background:#edf1ee;border-radius:99px;overflow:hidden;margin-top:8px}
+    .dashcrm-bar>div{height:100%;width:0;border-radius:99px;transition:width .3s ease}
+    .dashcrm-grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:stretch}
+    .dashcrm-panel{padding:18px;min-width:0}
+    .dashcrm-panel-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:12px}
+    .dashcrm-panel h2{font-size:15px;font-weight:800;color:#17211c;margin:0}
+    .dashcrm-panel-ket{font-size:12px;color:#7a867f;margin-top:2px}
+    .dashcrm-legenda{display:flex;gap:14px;font-size:12px;font-weight:600;color:#435149}
+    .dashcrm-titik{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}
+    .dashcrm-chart{height:256px;position:relative}
+    .dashcrm-list{display:flex;flex-direction:column}
+    .dashcrm-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #eef2ef;min-width:0}
+    .dashcrm-row:last-child{border-bottom:0}
+    .dashcrm-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:0 0 auto}
+    .dashcrm-row-main{flex:1;min-width:0}
+    .dashcrm-row-nama{font-size:13px;font-weight:700;color:#223028;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .dashcrm-row-ket{font-size:12px;color:#7a867f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .dashcrm-chip{font-size:11px;font-weight:700;border-radius:99px;padding:3px 9px;white-space:nowrap}
+    .dashcrm-kosong{font-size:13px;color:#7a867f;padding:18px 0;text-align:center}
+    .dashcrm-link{font-size:12px;font-weight:700;color:#1b4332;background:none;border:0;cursor:pointer;padding:2px 0}
+    .dashcrm-link:hover{text-decoration:underline}
+    .dashcrm-nama-form{padding:14px 18px}
+    @media(max-width:1100px){.dashcrm-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dashcrm-grid2{grid-template-columns:minmax(0,1fr)}}
+    @media(max-width:639px){.dashcrm-kpis{grid-template-columns:minmax(0,1fr)}.dashcrm-sapaan{font-size:20px}.dashcrm-tools{justify-content:flex-start}.dashcrm-chart{height:220px}}
+    .dashcrm-chart-kosong{position:absolute;inset:0;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:700;color:#66736c;padding:16px;pointer-events:none}
+    .dashcrm-chart-kosong span{font-size:12px;font-weight:500;color:#98a39c}
+    .dashcrm-chart-kosong[hidden]{display:none!important}
+    .dashcrm-tools button{white-space:nowrap}
+    /* POLES 2026-12-11: di lebar laptop sapaan dan alat filter tidak lagi
+       berebut satu baris; alat filter jadi baris penuh sendiri dengan
+       kolom yang bisa menyusut, jadi tombol Cetak Rekap PDF tidak
+       terlempar sendirian ke baris kedua. */
+    @media(min-width:1150px) and (max-width:1520px){
+      .dashcrm-head{flex-direction:column;align-items:stretch}
+      .dashcrm-tools{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto auto auto;gap:8px;width:100%}
+      .dashcrm-dates{min-width:0}
+      .dashcrm-dates input{flex:1 1 0;min-width:0}
+      .dashcrm-tools select{width:100%;min-width:0}
+      .dashcrm-tools button{justify-content:center}
+    }
+    @media(max-width:1149px){.dashcrm-head{flex-direction:column;align-items:stretch}.dashcrm-tools{justify-content:flex-start}}
+    @media print{.dashcrm-tools .no-print{display:none!important}.dashcrm-card{box-shadow:none}}
   </style>
   <script defer src="./js/config.js"></script>
   <script defer src="./js/api.js"></script>
@@ -213,7 +334,7 @@
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
           <span class="text-primary-fixed-dim">Sistem online</span>
         </div>
-        <span class="text-primary-fixed-dim/70 font-mono">v2.1</span>
+        <span class="text-primary-fixed-dim/70 font-mono dashcrm-versi-sidebar">v2.1</span>
       </div>
     </div>
   </aside>
@@ -1617,33 +1738,20 @@
         </button>
       </div>
 
-      <!-- SECTION DASHBOARD ANALITIK & KPI -->
-      <div id="dash-analytics-section" class="flex flex-col gap-6">
-        <!-- Top Executive Header Strip & Toolbar (Exact Stitch Design) -->
-        <div class="w-full bg-surface-container-lowest rounded-xl p-5 sm:p-6 shadow-sm border border-outline-variant/25 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-5">
-          <div class="flex flex-col gap-1">
-            <div class="flex items-center gap-2.5 flex-wrap">
-              <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-primary text-secondary-fixed shadow-sm shrink-0">
-                <span class="material-symbols-outlined text-[20px]">analytics</span>
-              </span>
-              <h1 class="font-display text-xl sm:text-2xl text-on-surface tracking-tight font-bold">
-                Dashboard Analitik &amp; Rekapitulasi Kunjungan
-              </h1>
-              <span class="bg-secondary-fixed text-on-secondary-fixed text-[11px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider">
-                Eksekutif Pimpinan
-              </span>
-            </div>
-            <p class="text-sm text-on-surface-variant mt-0.5">
-              Laporan Terpadu Kunjungan PTSP dan Kehadiran Persidangan <span id="dash-satker-name" class="font-semibold text-on-surface">Pengadilan Tata Usaha Negara</span>
-            </p>
+      <!-- SECTION DASHBOARD ANALITIK & KPI — layout CRM 2026-12-11,
+           warna SAPA; semua ID/kontrol lama dipertahankan -->
+      <div id="dash-analytics-section" class="flex flex-col gap-4">
+        <div class="dashcrm-head">
+          <div>
+            <h1 class="dashcrm-sapaan" id="dashcrm-sapaan">Selamat datang</h1>
+            <p class="dashcrm-sub"><span id="dashcrm-tanggal"></span> &bull; Laporan Terpadu Kunjungan PTSP dan Kehadiran Persidangan <span id="dash-satker-name" class="font-semibold">Pengadilan Tata Usaha Negara</span></p>
           </div>
-
-          <div class="flex flex-wrap items-center gap-2 no-print">
-            <div class="inline-flex items-center gap-1.5 bg-surface-container-low px-2.5 py-1.5 rounded-lg border border-outline-variant/25">
-              <span class="material-symbols-outlined text-outline text-[17px]">calendar_month</span>
-              <input id="dash-start" type="date" class="bg-transparent text-xs font-semibold font-mono text-on-surface focus:outline-none" />
-              <span class="text-xs text-outline">-</span>
-              <input id="dash-end" type="date" class="bg-transparent text-xs font-semibold font-mono text-on-surface focus:outline-none" />
+          <div class="dashcrm-tools no-print">
+            <div class="dashcrm-dates">
+              <span class="material-symbols-outlined" style="font-size:17px;color:#66736c">calendar_month</span>
+              <input id="dash-start" type="date" aria-label="Tanggal awal" />
+              <span style="font-size:12px;color:#98a39c">-</span>
+              <input id="dash-end" type="date" aria-label="Tanggal akhir" />
             </div>
             <select id="dash-jalur" class="h-9 px-3 rounded-lg bg-surface-container-low border border-outline-variant/25 text-xs font-semibold text-on-surface focus:outline-none">
               <option value="ALL">Semua Jalur Layanan</option>
@@ -1664,8 +1772,94 @@
           </div>
         </div>
 
-        <!-- Pengaturan Cepat Nama Pengadilan -->
-        <form id="form-dash-nama-pengadilan" class="bg-surface-container-lowest rounded-xl p-4 sm:p-5 shadow-sm border border-outline-variant/25 flex flex-col md:flex-row md:items-end justify-between gap-3 no-print">
+        <div class="dashcrm-kpis">
+          <div class="dashcrm-card dashcrm-kpi">
+            <div class="dashcrm-ikon dashcrm-ikon-gelap"><span class="material-symbols-outlined">group</span></div>
+            <div style="min-width:0;flex:1">
+              <div class="dashcrm-kpi-label">Total Pengunjung</div>
+              <div><span id="d-kpi-total" class="dashcrm-kpi-angka">0</span> <span class="dashcrm-kpi-satuan">Orang</span></div>
+              <div class="dashcrm-kpi-ket">Akumulasi rentang terpilih</div>
+            </div>
+          </div>
+          <div class="dashcrm-card dashcrm-kpi">
+            <div class="dashcrm-ikon dashcrm-ikon-hijau"><span class="material-symbols-outlined">support_agent</span></div>
+            <div style="min-width:0;flex:1">
+              <div class="dashcrm-kpi-label">Tamu Pelayanan PTSP</div>
+              <div><span id="d-kpi-ptsp" class="dashcrm-kpi-angka">0</span> <span class="dashcrm-kpi-satuan">Tamu</span></div>
+              <div class="dashcrm-kpi-ket" id="d-kpi-ptsp-pct">0% dari total kunjungan</div>
+              <div class="dashcrm-bar"><div id="dashcrm-bar-ptsp" style="background:#1b4332"></div></div>
+            </div>
+          </div>
+          <div class="dashcrm-card dashcrm-kpi">
+            <div class="dashcrm-ikon dashcrm-ikon-emas"><span class="material-symbols-outlined">gavel</span></div>
+            <div style="min-width:0;flex:1">
+              <div class="dashcrm-kpi-label">Pihak Persidangan</div>
+              <div><span id="d-kpi-sidang" class="dashcrm-kpi-angka">0</span> <span class="dashcrm-kpi-satuan">Pihak</span></div>
+              <div class="dashcrm-kpi-ket" id="d-kpi-sidang-pct">0% dari total kunjungan</div>
+              <div class="dashcrm-bar"><div id="dashcrm-bar-sidang" style="background:#ffc641"></div></div>
+            </div>
+          </div>
+          <div class="dashcrm-card dashcrm-kpi">
+            <div class="dashcrm-ikon dashcrm-ikon-biru"><span class="material-symbols-outlined">timer</span></div>
+            <div style="min-width:0;flex:1">
+              <div class="dashcrm-kpi-label">Rata-rata Durasi</div>
+              <div><span id="d-kpi-durasi" class="dashcrm-kpi-angka">0 m</span> <span class="dashcrm-kpi-satuan">/ Tamu</span></div>
+              <div class="dashcrm-kpi-ket">Check-in s/d Check-out</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashcrm-grid2">
+          <div class="dashcrm-card dashcrm-panel">
+            <div class="dashcrm-panel-head">
+              <div>
+                <h2>Tren Kunjungan Harian</h2>
+                <p class="dashcrm-panel-ket">Perbandingan volume kunjungan PTSP dan kehadiran persidangan</p>
+              </div>
+              <div class="dashcrm-legenda">
+                <span><span class="dashcrm-titik" style="background:#1b4332"></span>PTSP</span>
+                <span><span class="dashcrm-titik" style="background:#ffc641"></span>Sidang</span>
+              </div>
+            </div>
+            <div class="dashcrm-chart"><canvas id="chart-tren"></canvas></div>
+          </div>
+          <div class="dashcrm-card dashcrm-panel">
+            <div class="dashcrm-panel-head">
+              <div>
+                <h2>Distribusi Jalur</h2>
+                <p class="dashcrm-panel-ket">Proporsi PTSP, persidangan, dan tamu pimpinan</p>
+              </div>
+              <span class="dashcrm-chip" id="dashcrm-dist-total" style="background:#e7f0ea;color:#1b4332">0 kunjungan</span>
+            </div>
+            <div class="dashcrm-chart"><canvas id="chart-distribusi"></canvas><div class="dashcrm-chart-kosong" id="dashcrm-dist-kosong" hidden>Belum ada kunjungan<span>pada rentang dan filter yang dipilih</span></div></div>
+          </div>
+        </div>
+
+        <div class="dashcrm-grid2">
+          <div class="dashcrm-card dashcrm-panel">
+            <div class="dashcrm-panel-head">
+              <div>
+                <h2>Riwayat Terbaru</h2>
+                <p class="dashcrm-panel-ket">Dari rentang dan filter yang sedang dipilih</p>
+              </div>
+              <button type="button" class="dashcrm-link no-print" id="dashcrm-ke-riwayat">Lihat semua</button>
+            </div>
+            <div class="dashcrm-list" id="dashcrm-riwayat-terbaru"><div class="dashcrm-kosong">Memuat riwayat&hellip;</div></div>
+          </div>
+          <div class="dashcrm-card dashcrm-panel">
+            <div class="dashcrm-panel-head">
+              <div>
+                <h2>Jadwal Sidang Hari Ini</h2>
+                <p class="dashcrm-panel-ket">Dari jadwal yang sudah terdaftar di sistem</p>
+              </div>
+              <span class="dashcrm-chip" style="background:#fff3d1;color:#6b4e00" id="dashcrm-jadwal-jumlah">0 Perkara</span>
+            </div>
+            <div class="dashcrm-list" id="dashcrm-jadwal-hari-ini"><div class="dashcrm-kosong">Memuat jadwal&hellip;</div></div>
+          </div>
+        </div>
+
+        <!-- Pengaturan Cepat Nama Pengadilan (dipindah ke bawah, fungsi sama) -->
+        <form id="form-dash-nama-pengadilan" class="dashcrm-card dashcrm-nama-form flex flex-col md:flex-row md:items-end justify-between gap-3 no-print">
           <div class="flex-1">
             <label for="dash-nama-pengadilan" class="block text-xs font-semibold uppercase tracking-wider text-outline mb-1.5">Nama Pengadilan (Tampil di Kiosk, Header, Tiket &amp; Struk)</label>
             <input id="dash-nama-pengadilan" type="text" required placeholder="Contoh: Pengadilan Tata Usaha Negara Palembang" class="w-full h-10 px-3.5 rounded-lg border border-outline-variant/40 bg-surface-container-low focus:bg-surface-container-lowest text-sm font-semibold text-on-surface transition-colors" />
@@ -1676,110 +1870,6 @@
             </button>
           </div>
         </form>
-
-        <!-- 4 KPI Metric Cards (Exact Stitch Design with Icons & Progress Bars) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div class="bg-surface-container-lowest rounded-xl p-5 shadow-sm border border-outline-variant/25 flex flex-col justify-between hover:shadow-md transition-shadow">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold">Total Pengunjung</span>
-              <div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary shrink-0">
-                <span class="material-symbols-outlined text-[22px]">group</span>
-              </div>
-            </div>
-            <div class="mt-3 flex flex-col">
-              <div class="flex items-baseline gap-1.5">
-                <span id="d-kpi-total" class="font-display tabular-nums text-3xl font-bold text-on-surface tracking-tight">0</span>
-                <span class="text-xs font-semibold text-on-surface-variant">Orang</span>
-              </div>
-              <span class="text-xs text-on-surface-variant mt-1.5">Akumulasi rentang terpilih</span>
-            </div>
-            <div class="w-full h-1 bg-surface-container mt-4 rounded-full overflow-hidden">
-              <div class="h-full bg-primary rounded-full w-4/5"></div>
-            </div>
-          </div>
-
-          <div class="bg-surface-container-lowest rounded-xl p-5 shadow-sm border border-outline-variant/25 flex flex-col justify-between hover:shadow-md transition-shadow">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold">Tamu Pelayanan PTSP</span>
-              <div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary-container shrink-0">
-                <span class="material-symbols-outlined text-[22px]">counter_1</span>
-              </div>
-            </div>
-            <div class="mt-3 flex flex-col">
-              <div class="flex items-baseline gap-1.5">
-                <span id="d-kpi-ptsp" class="font-display tabular-nums text-3xl font-bold text-on-surface tracking-tight">0</span>
-                <span class="text-xs font-semibold text-on-surface-variant">Tamu</span>
-              </div>
-              <span id="d-kpi-ptsp-pct" class="text-xs text-primary font-semibold mt-1.5">0% dari total kunjungan</span>
-            </div>
-            <div class="w-full h-1 bg-surface-container mt-4 rounded-full overflow-hidden">
-              <div class="h-full bg-primary-container rounded-full w-2/3"></div>
-            </div>
-          </div>
-
-          <div class="bg-surface-container-lowest rounded-xl p-5 shadow-sm border border-outline-variant/25 flex flex-col justify-between hover:shadow-md transition-shadow">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold">Tamu Persidangan</span>
-              <div class="w-10 h-10 rounded-lg bg-secondary-fixed/60 flex items-center justify-center text-secondary shrink-0">
-                <span class="material-symbols-outlined text-[22px]">gavel</span>
-              </div>
-            </div>
-            <div class="mt-3 flex flex-col">
-              <div class="flex items-baseline gap-1.5">
-                <span id="d-kpi-sidang" class="font-display tabular-nums text-3xl font-bold text-on-surface tracking-tight">0</span>
-                <span class="text-xs font-semibold text-on-surface-variant">Tamu</span>
-              </div>
-              <span id="d-kpi-sidang-pct" class="text-xs text-secondary font-semibold mt-1.5">0% dari total kunjungan</span>
-            </div>
-            <div class="w-full h-1 bg-surface-container mt-4 rounded-full overflow-hidden">
-              <div class="h-full bg-secondary-container rounded-full w-1/3"></div>
-            </div>
-          </div>
-
-          <div class="bg-surface-container-lowest rounded-xl p-5 shadow-sm border border-outline-variant/25 flex flex-col justify-between hover:shadow-md transition-shadow">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold">Rata-rata Durasi</span>
-              <div class="w-10 h-10 rounded-lg bg-primary-fixed/60 flex items-center justify-center text-primary shrink-0">
-                <span class="material-symbols-outlined text-[22px]">timer</span>
-              </div>
-            </div>
-            <div class="mt-3 flex flex-col">
-              <div class="flex items-baseline gap-1.5">
-                <span id="d-kpi-durasi" class="font-display tabular-nums text-3xl font-bold text-primary tracking-tight">0 m</span>
-                <span class="text-xs font-medium text-on-surface-variant">/ Tamu</span>
-              </div>
-              <span class="text-xs text-on-surface-variant mt-1.5">Check-in s/d Check-out</span>
-            </div>
-            <div class="w-full h-1 bg-surface-container mt-4 rounded-full overflow-hidden">
-              <div class="h-full bg-primary-fixed-dim rounded-full w-3/4"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Charts Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div class="lg:col-span-8 bg-surface-container-lowest rounded-xl p-5 sm:p-6 shadow-sm border border-outline-variant/25">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-              <div>
-                <h2 class="font-display font-bold text-lg text-on-surface">Tren Kunjungan Harian</h2>
-                <p class="text-xs text-on-surface-variant">Perbandingan volume kunjungan PTSP dan kehadiran persidangan</p>
-              </div>
-              <div class="flex items-center gap-4 text-xs font-semibold">
-                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-primary"></span> PTSP</span>
-                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-secondary-container"></span> Sidang</span>
-              </div>
-            </div>
-            <div class="h-64"><canvas id="chart-tren"></canvas></div>
-          </div>
-          <div class="lg:col-span-4 bg-surface-container-lowest rounded-xl p-5 sm:p-6 shadow-sm border border-outline-variant/25">
-            <div class="flex items-center justify-between mb-1">
-              <h2 class="font-display font-bold text-lg text-on-surface">Distribusi Layanan</h2>
-              <span class="text-[11px] bg-surface-container text-primary font-semibold px-2.5 py-0.5 rounded-full">PTSP</span>
-            </div>
-            <p class="text-xs text-on-surface-variant mb-4">Proporsi permohonan per loket tujuan</p>
-            <div class="h-64 flex items-center justify-center"><canvas id="chart-distribusi"></canvas></div>
-          </div>
-        </div>
       </div>
 
       <!-- Admin Sub-Tabs (Stitch Folder-Tab Style) -->
@@ -2368,7 +2458,7 @@
                   </div>
                   <div class="md:col-span-7">
                     <label class="block text-[11px] font-semibold text-outline uppercase mb-1">Atau Tempel URL Gambar Thumbnail</label>
-                    <input id="cfg-skm-thumb-url" type="url" placeholder="https://.../thumbnail-skm.png" class="w-full h-10 px-3 rounded-lg border border-outline-variant bg-white text-xs" />
+                    <input id="cfg-skm-thumb-url" type="text" placeholder="https://.../thumbnail-skm.png atau ./uploads/..." class="w-full h-10 px-3 rounded-lg border border-outline-variant bg-white text-xs" />
                   </div>
                 </div>
               </div>
@@ -2377,7 +2467,7 @@
               <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
                 <div class="lg:col-span-8">
                   <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1">URL Aplikasi Survey Kepuasan (SKM)</label>
-                  <input id="cfg-skm-url" type="url" placeholder="https://skm.instansi.go.id atau link Google Form / Survei Anda" class="w-full h-10 px-3 rounded-lg border border-outline-variant bg-white text-sm font-mono" />
+                  <input id="cfg-skm-url" type="text" placeholder="https://skm.instansi.go.id atau link Google Form / Survei Anda" class="w-full h-10 px-3 rounded-lg border border-outline-variant bg-white text-sm font-mono" />
                 </div>
                 <div class="lg:col-span-4">
                   <label class="h-10 px-3.5 rounded-lg border border-outline-variant bg-white flex items-center justify-between gap-2 cursor-pointer">

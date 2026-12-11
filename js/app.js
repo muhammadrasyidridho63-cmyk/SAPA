@@ -1868,6 +1868,7 @@ window.AppUI = (function () {
   // VIEW 6: DASHBOARD ANALITIK, LAPORAN & ADMINISTRASI
   // ==========================================================================
   async function loadDashboardData(showFeedback) {
+    renderDashcrmSapaan(); // DASHBOARD CRM 2026-12-11
     const curNama = state.boot && state.boot.pengaturan && state.boot.pengaturan.NAMA_SATKER;
     if (curNama) {
       const dashInp = document.getElementById('dash-nama-pengadilan');
@@ -1940,6 +1941,64 @@ window.AppUI = (function () {
     }
   }
 
+  // DASHBOARD CRM 2026-12-11: sapaan, bar persentase asli, panel riwayat
+  // terbaru (state.dash.riwayat) & jadwal hari ini (state.boot.jadwalHariIni).
+  // Tanpa panggilan API baru dan tanpa nomor HP.
+  function renderDashcrmSapaan() {
+    const u = (window.ApiClient && window.ApiClient.getUser) ? window.ApiClient.getUser() : null;
+    const nama = u ? String(u.nama || u.username || '').trim() : '';
+    const el = document.getElementById('dashcrm-sapaan');
+    if (el) el.textContent = nama ? ('Selamat datang, ' + nama) : 'Selamat datang';
+    const tgl = document.getElementById('dashcrm-tanggal');
+    if (tgl) {
+      const d = new Date();
+      tgl.textContent = HARI[d.getDay()] + ', ' + d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear();
+    }
+    const btn = document.getElementById('dashcrm-ke-riwayat');
+    if (btn && !btn._dashcrmBound) {
+      btn._dashcrmBound = true;
+      btn.onclick = function () {
+        const t = document.getElementById('atab-riwayat');
+        if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+    }
+  }
+
+  function renderDashcrmPanel() {
+    renderDashcrmSapaan();
+    const rows = ((state.dash && state.dash.riwayat) || []).slice().sort(function (a, b) {
+      return String(b.Waktu_Masuk || '').localeCompare(String(a.Waktu_Masuk || ''));
+    }).slice(0, 6);
+    const box = document.getElementById('dashcrm-riwayat-terbaru');
+    if (box) {
+      box.innerHTML = rows.length ? rows.map(function (r) {
+        const isPtsp = r.jalur === 'PTSP';
+        const isPimpinan = r.jalur === 'PIMPINAN';
+        const warna = isPimpinan ? 'background:#dbe4fb;color:#00309d' : (isPtsp ? 'background:#dcebe1;color:#1b4332' : 'background:#fff0c2;color:#6b4e00');
+        const tujuan = isPimpinan ? ('Pimpinan \u2022 Menghadap ' + (r.Pejabat_Tujuan || '-')) : (isPtsp ? ('PTSP \u2022 Loket ' + (r.Loket_Tujuan || '-')) : ('Sidang \u2022 ' + (r.Nomor_Perkara || '-') + (r.Peran_Sidang ? ' (' + r.Peran_Sidang + ')' : '')));
+        const initials = String(r.Nama_Lengkap || 'T').trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('') || 'T';
+        return '<div class="dashcrm-row">' +
+          '<div class="dashcrm-avatar" style="' + warna + '">' + esc(initials) + '</div>' +
+          '<div class="dashcrm-row-main"><div class="dashcrm-row-nama">' + esc(r.Nama_Lengkap || '-') + '</div>' +
+          '<div class="dashcrm-row-ket">' + esc(tujuan) + ' \u2022 ' + esc(fmtTglJam(r.Waktu_Masuk)) + '</div></div>' +
+          '<span class="dashcrm-chip" style="' + warna + '">' + esc(r.Nomor_Antrean || '-') + '</span></div>';
+      }).join('') : '<div class="dashcrm-kosong">Tidak ada riwayat pada rentang/filter ini.</div>';
+    }
+    const jadwal = (state.boot && state.boot.jadwalHariIni) ? state.boot.jadwalHariIni : [];
+    const jml = document.getElementById('dashcrm-jadwal-jumlah');
+    if (jml) jml.textContent = jadwal.length + ' Perkara';
+    const jbox = document.getElementById('dashcrm-jadwal-hari-ini');
+    if (jbox) {
+      jbox.innerHTML = jadwal.length ? jadwal.slice(0, 6).map(function (jd) {
+        return '<div class="dashcrm-row">' +
+          '<div class="dashcrm-avatar" style="background:#fff0c2;color:#6b4e00"><span class="material-symbols-outlined" style="font-size:19px">gavel</span></div>' +
+          '<div class="dashcrm-row-main"><div class="dashcrm-row-nama">' + esc(jd.Nomor_Perkara || '-') + '</div>' +
+          '<div class="dashcrm-row-ket">' + esc(jd.Agenda || 'Persidangan') + '</div></div>' +
+          '<span class="dashcrm-chip" style="background:#e7f0ea;color:#1b4332">' + esc(jd.Ruang_Sidang || '-') + '</span></div>';
+      }).join('') : '<div class="dashcrm-kosong">Belum ada jadwal sidang hari ini.</div>';
+    }
+  }
+
   function renderDashboard() {
     if (!state.dash) return;
     const k = state.dash.kpi || {};
@@ -1950,6 +2009,12 @@ window.AppUI = (function () {
     document.getElementById('d-kpi-ptsp-pct').textContent = (tot ? Math.round((k.totalPtsp / tot) * 100) : 0) + '% dari total kunjungan';
     document.getElementById('d-kpi-sidang-pct').textContent = (tot ? Math.round((k.totalSidang / tot) * 100) : 0) + '% dari total kunjungan';
     document.getElementById('d-kpi-durasi').textContent = (k.rataDurasiMenit || 0) + ' m';
+    // DASHBOARD CRM: lebar bar = persentase asli KPI, bukan hiasan
+    const barP = document.getElementById('dashcrm-bar-ptsp');
+    const barS = document.getElementById('dashcrm-bar-sidang');
+    if (barP) barP.style.width = (tot ? Math.min(100, Math.round((k.totalPtsp / tot) * 100)) : 0) + '%';
+    if (barS) barS.style.width = (tot ? Math.min(100, Math.round((k.totalSidang / tot) * 100)) : 0) + '%';
+    renderDashcrmPanel();
 
     renderDashboardCharts();
     renderRiwayatTable();
@@ -1963,7 +2028,6 @@ window.AppUI = (function () {
       return;
     }
     const tren = state.dash.trenHarian || [];
-    const dist = state.dash.loketDist || {};
     const trenLabels = tren.map(function (t) { return t.tanggal; });
     const trenPtsp = tren.map(function (t) { return t.ptsp; });
     const trenSidang = tren.map(function (t) { return t.sidang; });
@@ -1994,10 +2058,28 @@ window.AppUI = (function () {
       });
     }
 
-    const keys = Object.keys(dist);
-    const distVals = keys.map(function (k) { return dist[k]; });
-    const palette = ['#012d1d', '#1b4332', '#d4a017', '#a5d0b9', '#0039b5', '#795900', '#3f6653', '#64748b'];
-    const distColors = keys.map(function (_, i) { return palette[i % palette.length]; });
+    // POLES 2026-12-11 — AKAR DONUT KOSONG: donut lama menggambar
+    // state.dash.loketDist, yaitu hitungan PTSP per loket saja.
+    // Saat PTSP 0 tidak ada nilai loket positif dan
+    // doughnut Chart.js tidak menggambar segmen apa pun, walau Sidang
+    // dan Pimpinan ada. Panel ini kini distribusi tiga jalur dari KPI
+    // rentang/filter yang sama; totalPimpinan dipakai bila server
+    // mengirimnya, bila tidak sisa total dikurangi PTSP+Sidang
+    // (totalPengunjung memang jumlah ketiga jalur), dijepit >= 0.
+    const kpiDist = state.dash.kpi || {};
+    const nPtsp = Math.max(0, Number(kpiDist.totalPtsp) || 0);
+    const nSidang = Math.max(0, Number(kpiDist.totalSidang) || 0);
+    const nPimpinan = (kpiDist.totalPimpinan != null && isFinite(Number(kpiDist.totalPimpinan)))
+      ? Math.max(0, Number(kpiDist.totalPimpinan))
+      : Math.max(0, (Number(kpiDist.totalPengunjung) || 0) - nPtsp - nSidang);
+    const keys = ['PTSP', 'Sidang', 'Pimpinan'];
+    const distVals = [nPtsp, nSidang, nPimpinan];
+    const distColors = ['#1b4332', '#ffc641', '#00309d'];
+    const distTotal = nPtsp + nSidang + nPimpinan;
+    const chipDist = document.getElementById('dashcrm-dist-total');
+    if (chipDist) chipDist.textContent = distTotal + ' kunjungan';
+    const kosongDist = document.getElementById('dashcrm-dist-kosong');
+    if (kosongDist) kosongDist.hidden = distTotal > 0;
 
     if (state.charts.dist) {
       state.charts.dist.data.labels = keys;
@@ -3140,6 +3222,11 @@ window.AppUI = (function () {
         if (urlVal && !/^https?:\/\//i.test(urlVal)) {
           toast('URL Aplikasi Survey harus diawali https:// atau http://', 'warning');
           document.getElementById('cfg-skm-url').focus();
+          return;
+        }
+        if (!b64Val && thumbUrlVal && !/^(https?:\/\/|\.\/uploads\/|\.\/img\/)/i.test(thumbUrlVal)) {
+          toast('URL gambar thumbnail harus diawali https://, http://, atau ./uploads/', 'warning');
+          document.getElementById('cfg-skm-thumb-url').focus();
           return;
         }
 
